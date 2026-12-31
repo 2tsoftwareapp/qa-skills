@@ -2,7 +2,7 @@
 name: qa-report-bug
 description: Investigate a defect and write a reproducible bug report with evidence and severity. Use when something fails, behaves unexpectedly or differs from the spec, or when asked to write, improve or triage a bug report. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.3.1"
+  version: "2.4.0"
 ---
 
 # qa-report-bug

@@ -1,4 +1,4 @@
-<!-- qa-skills safe-queries 2.3.1 -->
+<!-- qa-skills safe-queries 2.4.0 -->
 # Safe queries in test code
 
 - Pass values as parameters (`?`, `$1`, `%s`, `:name`). Never concatenate or interpolate them.

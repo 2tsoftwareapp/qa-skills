@@ -1,4 +1,5 @@
 """Behavior tests of the skill scripts. Run: python3 -m unittest discover -s evals -p 'test_*.py'"""
+import importlib.util
 import json
 import os
 import subprocess
@@ -11,6 +12,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "tools" / "qa"))
+from testcase_table import rows as table_rows  # noqa: E402
+
+LIBS = all(importlib.util.find_spec(name) for name in ("openpyxl", "docx", "pypdf"))
 
 
 def run(skill, script, *args, cwd=None, env=None):
@@ -178,6 +183,164 @@ class TestScripts(unittest.TestCase):
             server.server_close()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(hits, ["/old"])
+
+    def test_loop_import_run_status_report(self):
+        source = self.put("old.csv", "Mã TC,Tên,Độ ưu tiên,Layer,Các bước,Kết quả mong đợi,Module\n"
+                          "1,Đăng nhập,Cao,api,Gọi API,HTTP 200,Auth\n,,,,Đọc token,Có token,\n"
+                          "2,'=SUM lỗi,Thấp,ui,a | b,Hiện lỗi,Auth\n")
+        feature = self.dir / "qa/features/login"
+        cases = feature / "2-process/testcases.md"
+        result = run("qa-write-test-cases", "import_testcases.py", source, "--out", cases, "--feature", "LOGIN")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("not imported: old: Module", result.stdout)
+        self.assertIn("1. Gọi API".split(". ")[1] + "<br>Đọc token", cases.read_text(encoding="utf-8"))
+        self.assertEqual(run("qa-write-test-cases", "check_testcases.py", cases).returncode, 0)
+
+        self.put("r.xml", '<testsuite><testcase name="TC-LOGIN-001 ok"/><testcase name="test_TC_LOGIN_002">'
+                 '<failure message="x"/></testcase><testcase name="TC-LOGIN-009 gone"/></testsuite>')
+        before = cases.read_text(encoding="utf-8")
+        result = run("qa-run-and-report-tests", "update_status.py", cases, "--junit", self.dir / "r.xml",
+                     "--date", "2030-01-02")
+        self.assertIn("results without a test case: TC-LOGIN-009", result.stdout, result.stderr)
+        after = cases.read_text(encoding="utf-8")
+        self.assertEqual(after, before.replace("| new |", "| automated (pass 2030-01-02) |", 1)
+                         .replace("| new |", "| automated (fail 2030-01-02) |", 1))
+        self.assertEqual(run("qa-write-test-cases", "check_testcases.py", cases).returncode, 0)
+
+        self.put("qa/features/login/3-output/reports/2030-01-02-execution.md",
+                 "| Case | Result (pass, fail) |\n|---|---|\n| TC-LOGIN-001 | pass |\n")
+        self.put("qa/features/login/3-output/bugs/2030-01-02-x.md", "- Severity: major\n")
+        out = run("qa-run-and-report-tests", "report_stats.py", self.dir / "qa", "--date", "2030-01-02")
+        found = json.loads(out.stdout)["features"]["login"]
+        self.assertEqual(found["status"], {"pass": 1, "fail": 1, "flaky": 0, "blocked": 0, "not run": 0})
+        self.assertEqual((found["total"], found["automated"]), (2, 2))
+        self.assertEqual(found["run_on_date"], {"pass": 1, "fail": 1})
+        self.assertEqual(found["bugs"][0]["severity"], "major")
+
+        self.put("qa/features/login/2-process/analysis.md", "| Rule | Description | Source |\n|---|---|---|\n"
+                 "| R1 | a | s |\n| R2 | b | s |\n\n| Rule | Cases |\n|---|---|\n| R1 | TC-LOGIN-001 |\n")
+        result = run("qa-run-and-report-tests", "trace_coverage.py", feature)
+        self.assertEqual(json.loads(result.stdout)["rules_without_case"], ["R2"], result.stderr)
+        self.assertEqual(result.returncode, 1)
+
+        out = self.dir / "out.csv"
+        self.assertEqual(run("qa-write-test-cases", "export_testcases.py", cases, "--out", out).returncode, 0)
+        back = self.dir / "back.md"
+        self.assertEqual(run("qa-write-test-cases", "import_testcases.py", out, "--out", back).returncode, 0)
+        self.assertEqual(list(table_rows(back)), list(table_rows(cases)))
+
+    def test_manual_and_api_results_reach_the_cases(self):
+        cases = self.put("t.md", CASES.replace("| automated |", "| new |"))
+        log = self.put("e.md", "| Case | Result (pass, fail, blocked, not run) |\n|---|---|\n"
+                       "| TC-LOGIN-001 | pass |\n| TC-LOGIN-002 | blocked |\n")
+        api = self.put("a.json", json.dumps([{"id": "TC-LOGIN-001", "passed": False}]))
+        script = ("qa-run-and-report-tests", "update_status.py", cases, "--date", "2030-01-02")
+        result = run(*script, "--log", log, "--api", api)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        found = {c["ID"]: c["Status"] for c in table_rows(cases)}
+        self.assertEqual(found["TC-LOGIN-001"], "fail (2030-01-02)")
+        self.assertEqual(found["TC-LOGIN-002"], "blocked: run (2030-01-02)")
+        self.assertEqual(found["TC-LOGIN-003"], "blocked: Q1")
+        self.assertEqual(run("qa-write-test-cases", "check_testcases.py", cases).returncode, 0)
+        self.assertNotEqual(run(*script).returncode, 0)
+
+    @unittest.skipUnless(LIBS, "run with: uv run --with openpyxl --with python-docx --with pypdf")
+    def test_import_merged_excel(self):
+        from openpyxl import Workbook
+
+        book = Workbook()
+        sheet = book.active
+        sheet.append(["No", "ID", "Title", "Precondition", "Test", None])
+        sheet.append([None, None, None, None, "Steps", "Expected result"])
+        for area in ("A1:A2", "B1:B2", "C1:C2", "D1:D2", "E1:F1"):
+            sheet.merge_cells(area)
+        sheet.append([1, "TC-A-001", "t", "a\nb", "Click", "Dialog"])
+        sheet.append([None, None, None, None, "Type", "Text"])
+        sheet.append([None, None, None, None, "Click", "Home"])
+        for area in ("A3:A5", "B3:B5", "C3:C5", "D3:D5"):
+            sheet.merge_cells(area)
+        sheet.append(["Module Admin"])
+        sheet.merge_cells("A6:F6")
+        sheet.append([2, "TC-A-001", "other", "", "x", "y"])
+        book.save(self.dir / "m.xlsx")
+        out = self.dir / "m.md"
+        result = run("qa-write-test-cases", "import_testcases.py", self.dir / "m.xlsx", "--out", out)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        first, second = table_rows(out)
+        self.assertEqual((first["ID"], first["Preconditions and data"]), ("TC-A-001", "a<br>b"))
+        self.assertEqual(first["Steps"], "Click<br>Type<br>Click")
+        self.assertEqual(second["Title"], "other")
+        self.assertIn("skipped section row", result.stdout)
+        broken = self.put("broken.xlsx", "not a zip")
+        result = run("qa-write-test-cases", "import_testcases.py", broken, "--out", self.dir / "n.md")
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(result.returncode, 1)
+
+    def test_every_export_format_imports_back(self):
+        source = self.put("c.md", CASES.replace("user |", "a \\| b |", 1))
+        formats = ["csv", "tsv", "json", "md"] + (["xlsx", "docx"] if LIBS else [])
+        for kind in formats:
+            with self.subTest(kind):
+                out, back = self.dir / f"o.{kind}", self.dir / f"back-{kind}.md"
+                result = run("qa-write-test-cases", "export_testcases.py", source, "--out", out)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                result = run("qa-write-test-cases", "import_testcases.py", out, "--out", back)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(list(table_rows(back)), list(table_rows(source)))
+
+    @unittest.skipUnless(LIBS, "run with: uv run --with openpyxl --with python-docx --with pypdf")
+    def test_read_excel_metadata_and_word(self):
+        from docx import Document
+        from openpyxl import Workbook
+        from openpyxl.comments import Comment
+
+        book = Workbook()
+        sheet = book.active
+        for row in [["ID", "Title", "Steps"], ["TC-A-001", "t", "one"], [None, None, "two"], ["=1+1", "", ""]]:
+            sheet.append(row)
+        sheet.merge_cells("A2:A3")
+        sheet.row_dimensions[4].hidden = True
+        sheet["B2"].comment = Comment("hỏi BA", "qa")
+        book.create_sheet("secret").sheet_state = "hidden"
+        book.save(self.dir / "a.xlsx")
+        result = run(None, "read_document.py", self.dir / "a.xlsx", "--json")
+        first, second = json.loads(result.stdout)["tables"]
+        self.assertEqual(first["rows"][2], ["TC-A-001", "", "two"])
+        self.assertEqual(first["meta"]["comments"], {"B2": "hỏi BA"})
+        self.assertEqual(first["meta"]["merged"], ["A2:A3"])
+        self.assertEqual(first["meta"]["hidden_rows"], [4])
+        self.assertEqual(first["meta"]["formulas"], {"A4": "=1+1"})
+        self.assertEqual(second["meta"]["state"], "hidden")
+
+        document = Document()
+        document.add_heading("Spec", 1)
+        document.add_table(rows=1, cols=2).rows[0].cells[0].text = "x"
+        document.save(str(self.dir / "s.docx"))
+        self.assertIn("# Spec", run(None, "read_document.py", self.dir / "s.docx").stdout)
+        self.assertEqual(run(None, "read_document.py", self.put("old.doc", "x")).returncode, 1)
+
+    def test_query_guard_for_servers_without_read_only_sessions(self):
+        from db_query import check_read_only
+
+        for sql in ("SELECT * FROM [drop] WHERE a = 'delete' -- update", "with x as (select 1 a) select * from x;"):
+            check_read_only(sql)
+        for sql in ("SELECT 1 DROP TABLE t", "with x as (select 1 a) delete from t", "select * into u from t",
+                    "select 1; select 2", "select '/*' delete from t --*/", "select q'[it's]' from dual"):
+            with self.subTest(sql), self.assertRaises(ValueError):
+                check_read_only(sql)
+
+    def test_query_saves_a_file(self):
+        import sqlite3
+
+        db = sqlite3.connect(self.dir / "d.db")
+        db.execute("create table t(a, b)")
+        db.execute("insert into t values (1, 'Hương')")
+        db.commit()
+        db.close()
+        result = run(None, "db_query.py", "select * from t", "--url-env", "U", "--out", self.dir / "r.csv",
+                     env={"U": f"sqlite:///{self.dir}/d.db"})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual((self.dir / "r.csv").read_text(encoding="utf-8-sig").splitlines(), ["a,b", "1,Hương"])
 
     def test_check_ui_tests(self):
         self.put("e2e/a.spec.ts", "test('TC-LOGIN-001 ok', async ({ page }) => {});\n")

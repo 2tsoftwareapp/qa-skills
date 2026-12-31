@@ -1,8 +1,8 @@
 ---
 name: qa-write-test-cases
-description: Turn a specification, ticket or screen into an analysis and numbered test cases, and decide which cases stay manual or get automated. Use when asked to write, review or design test cases or test scenarios, analyze requirements, or assess test coverage and risk. Always load this skill before answering such a request, even a short one.
+description: Turn a specification, ticket or screen into an analysis and numbered test cases, and decide which cases stay manual or get automated. Use when asked to write, review or design test cases or test scenarios, analyze requirements, import existing test cases from Excel or Word, or assess test coverage and risk. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.3.1"
+  version: "2.4.0"
 ---
 
 # qa-write-test-cases
@@ -29,6 +29,10 @@ Do not use for:
 ## Workflow
 
 1. Read `qa/features/<feature>/1-input/`. Save pasted text or a readable link there first. Nothing to read and no app to look at: ask.
+   Excel, Word, PDF, CSV or JSON input: read it with the shared tool (give its full path):
+   `uv run <skill-dir>/../../tools/qa/read_document.py <file>` (`--sheet`, `--json`, `--encoding`). For Excel it also lists comments, merged and hidden cells, dropdown lists and formulas.
+   The tester already has test cases in a file: import them instead of retyping, then report the columns it did not import:
+   `uv run <skill-dir>/scripts/import_testcases.py <file> --out qa/features/<feature>/2-process/testcases.md --feature <FEATURE>` (`--map "Column=Steps"` for other headings).
 2. Write `2-process/analysis.md` from [assets/analysis.md](assets/analysis.md): actors, fields and limits, rules with their source, states, questions, risks. Ask the tester the questions that change many cases first, at most three at a time.
 3. Never invent an expected result. An unknown rule becomes a question and its case is `blocked: Q<n>`.
 4. For each rule choose a technique from [references/test-design-techniques.md](references/test-design-techniques.md). Cover main flow, validation, boundaries, permissions, state changes, errors, double submit.
@@ -37,7 +41,7 @@ Do not use for:
 7. Check the file and fix every line it reports:
    `python3 <skill-dir>/scripts/check_testcases.py qa/features/<feature>/2-process/testcases.md`
 8. Fill the Coverage table of the analysis: every rule has a case or a question.
-9. Spreadsheet wanted: `uv run <skill-dir>/scripts/export_testcases.py <testcases.md> --out <feature>.xlsx` (`.csv` also works with `python3`). Put it in `3-output/reports/`.
+9. File wanted: `uv run <skill-dir>/scripts/export_testcases.py <testcases.md> --out <feature>.xlsx`. Also `.docx`; `.csv`, `.tsv`, `.json`, `.md` work with `python3`. Put it in `3-output/reports/`.
 10. Planning a sprint or release instead of one feature: write `qa/shared/reports/test-plan-<name>.md` from [assets/test-plan.md](assets/test-plan.md).
 
 See [references/example.md](references/example.md).

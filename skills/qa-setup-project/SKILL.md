@@ -2,7 +2,7 @@
 name: qa-setup-project
 description: Set up the QA workspace in a repository. Scans the project (stack, test framework, API, database), writes qa/profile.md and creates the qa/ input, process and output folders. Use when starting QA work in a new project, or when asked to set up, initialize or organize the QA folders. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.3.1"
+  version: "2.4.0"
 ---
 
 # qa-setup-project

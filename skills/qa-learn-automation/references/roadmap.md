@@ -1,4 +1,4 @@
-<!-- qa-skills roadmap 2.3.1 -->
+<!-- qa-skills roadmap 2.4.0 -->
 # Manual to automation
 
 Move on when the exit check passes. Day ranges are a guide for part-time study.

@@ -7,7 +7,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-VERSION = "2.3.1"
+VERSION = "2.4.0"
 CASE_ID = re.compile(r"TC(?:[-_][A-Z0-9]+)*?[-_]\d{3}")
 
 
@@ -49,7 +49,13 @@ def summarize(first, rerun=None):
     for t in tests.values():
         counts[t["status"]] += 1
     problems = [{"test": n, **t} for n, t in sorted(tests.items()) if t["status"] in ("failed", "error", "flaky")]
-    return {"total": len(tests), **counts, "problems": problems,
+    worst = ("passed", "flaky", "failed", "error")
+    case_results = {}
+    for t in tests.values():
+        for case_id in t["case_ids"] if t["status"] != "skipped" else []:
+            old = case_results.get(case_id, "passed")
+            case_results[case_id] = max(old, t["status"], key=worst.index)
+    return {"total": len(tests), **counts, "problems": problems, "case_results": case_results,
             "case_ids_run": sorted({i for t in tests.values() if t["status"] != "skipped" for i in t["case_ids"]})}
 
 

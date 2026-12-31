@@ -1,15 +1,22 @@
 # /// script
 # requires-python = ">=3.9"
-# dependencies = ["psycopg[binary]>=3.1", "pymysql>=1.1"]
+# dependencies = ["psycopg[binary]>=3.1", "pymysql>=1.1", "openpyxl>=3.1", "python-docx>=1.1"]
 # ///
-"""Run one read-only query and print the rows as JSON."""
+"""Run one read-only query and print the rows as JSON, or save them as csv, tsv, json, md, xlsx or docx.
+
+PostgreSQL, MySQL, MariaDB and SQLite run with "uv run". SQL Server and Oracle need their driver:
+"uv run --with pymssql" or "uv run --with oracledb".
+"""
 import argparse
 import json
 import os
+import re
 import sys
 from urllib.parse import unquote, urlsplit
 
-VERSION = "2.3.1"
+from write_table import write
+
+VERSION = "2.4.0"
 READ_WORDS = ("select", "with", "show", "explain", "describe")
 
 
@@ -23,6 +30,35 @@ def first_word(sql):
     return rest.split(None, 1)[0].lower().rstrip("(") if rest else ""
 
 
+LITERALS = re.compile(r"'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|\[(?:[^\]]|\]\])*\]|--[^\n]*|/\*.*?\*/", re.S)
+WRITE_WORDS = re.compile(
+    r"\b(insert|update|delete|merge|upsert|drop|alter|create|truncate|rename|grant|revoke|deny|exec|execute|call|into|"
+    r"begin|commit|rollback|declare|shutdown|backup|restore|use|kill|dbcc|lock|openrowset|opendatasource|openquery)\b",
+    re.I)
+
+
+def check_read_only(sql):
+    """Guard for SQL Server and Oracle. T-SQL runs a second statement without any ";" between them."""
+    if re.search(r"\bn?q'", sql, re.I):
+        raise ValueError("q'...' literals are not allowed")
+    code = LITERALS.sub(" ", sql).strip().rstrip(";")
+    word = WRITE_WORDS.search(code)
+    if ";" in code or word or "'" in code or '"' in code or "/*" in code:
+        raise ValueError("only one read statement is allowed" + (f", found '{word.group(1)}'" if word else ""))
+
+
+def driver(name):
+    try:
+        return __import__(name)
+    except ImportError:
+        raise ValueError(f"driver missing: run with uv run --with {name}") from None
+
+
+def login(url):
+    u = urlsplit(url)
+    return u.hostname, u.port, unquote(u.username or ""), unquote(u.password or ""), u.path.lstrip("/")
+
+
 def run(url, sql, params, limit):
     scheme = url.split(":", 1)[0].split("+")[0]
     if scheme in ("postgres", "postgresql"):
@@ -34,7 +70,7 @@ def run(url, sql, params, limit):
             # A prepared statement cannot contain a second command such as "; COMMIT".
             cur.execute(sql, params or None, prepare=True)
             return fetch(cur, limit)
-    if scheme == "mysql":
+    if scheme in ("mysql", "mariadb"):
         import pymysql
 
         u = urlsplit(url)
@@ -57,13 +93,39 @@ def run(url, sql, params, limit):
             return fetch(conn.execute(sql, params), limit)
         finally:
             conn.close()
-    raise ValueError("unsupported database URL scheme; use postgresql, mysql or sqlite")
+    if scheme in ("mssql", "sqlserver"):
+        check_read_only(sql)
+        host, port, user, password, database = login(url)
+        conn = driver("pymssql").connect(server=host, port=str(port or 1433), user=user, password=password,
+                                         database=database, autocommit=False)
+        try:
+            cur = conn.cursor()
+            cur.execute(sql, tuple(params) if params else None)
+            return fetch(cur, limit)
+        finally:
+            conn.rollback()
+            conn.close()
+    if scheme == "oracle":
+        check_read_only(sql)
+        host, port, user, password, service = login(url)
+        conn = driver("oracledb").connect(user=user, password=password, dsn=f"{host}:{port or 1521}/{service}")
+        try:
+            cur = conn.cursor()
+            cur.execute("SET TRANSACTION READ ONLY")
+            cur.execute(sql.strip().rstrip(";"), params)
+            return fetch(cur, limit)
+        finally:
+            conn.rollback()
+            conn.close()
+    raise ValueError("unsupported database URL scheme; use postgresql, mysql, mariadb, sqlite, mssql or oracle")
 
 
 def fetch(cur, limit):
     names = [c[0] for c in cur.description or []]
+    if len(set(names)) != len(names):
+        raise ValueError(f"duplicate column names {names}: give them aliases")
     rows = cur.fetchmany(limit + 1)
-    return {"rows": [dict(zip(names, r)) for r in rows[:limit]], "truncated": len(rows) > limit}
+    return {"columns": names, "rows": [dict(zip(names, r)) for r in rows[:limit]], "truncated": len(rows) > limit}
 
 
 def main():
@@ -76,6 +138,7 @@ def main():
     ap.add_argument("--url-env", required=True)
     ap.add_argument("--params", default="[]", help="JSON array")
     ap.add_argument("--limit", type=int, default=100)
+    ap.add_argument("--out", help="save the rows as csv, tsv, json, md, xlsx or docx")
     a = ap.parse_args()
     try:
         if bool(a.sql) == bool(a.file):
@@ -90,7 +153,12 @@ def main():
         url = os.environ.get(a.url_env)
         if not url:
             raise ValueError("environment variable %s is not set" % a.url_env)
-        print(json.dumps(run(url, sql, json.loads(a.params), a.limit), default=str, ensure_ascii=False))
+        result = run(url, sql, json.loads(a.params), a.limit)
+        if a.out:
+            header = result["columns"]
+            write(a.out, header, [[r[h] for h in header] for r in result["rows"]], "Query result")
+            result = {"saved": a.out, "rows": len(result["rows"]), "truncated": result["truncated"]}
+        print(json.dumps(result, default=str, ensure_ascii=False))
     except Exception as e:  # CLI boundary: report as JSON, without the connection URL
         msg = str(e)
         url = os.environ.get(a.url_env)

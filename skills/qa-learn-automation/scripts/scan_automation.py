@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 
-VERSION = "2.3.1"
+VERSION = "2.4.0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 try:
     from testcase_table import rows
@@ -22,13 +22,13 @@ def scan(qa):
         cases = [c for c in rows(path) if not c.get("Status", "").startswith("retired")]
         features[name] = {
             "total": len(cases),
-            "automated": sum(c.get("Status") == "automated" for c in cases),
+            "automated": sum(c.get("Status", "").startswith("automated") for c in cases),
             "manual_only": sum(c.get("Layer") == "manual" for c in cases),
         }
         candidates += [{"id": c["ID"], "title": c.get("Title"), "layer": c.get("Layer"),
                         "priority": c.get("Priority"), "feature": name}
                        for c in cases if c.get("Layer") in ("api", "ui")
-                       and c.get("Status") != "automated" and not c.get("Status", "").startswith("blocked")]
+                       and not c.get("Status", "").startswith("automated") and not c.get("Status", "").startswith("blocked")]
     candidates.sort(key=lambda c: (order.get(c["priority"], 3), c["layer"] != "api", c["id"]))
     return {"features": features, "next_candidates": candidates[:10]}
 

@@ -1,4 +1,4 @@
-<!-- qa-skills test-design-techniques 2.3.1 -->
+<!-- qa-skills test-design-techniques 2.4.0 -->
 # Test design techniques
 
 Pick by the shape of the rule. Examples use login: password 8 to 64 characters, account locked after 5 failures.

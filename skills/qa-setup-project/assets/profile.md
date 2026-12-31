@@ -1,4 +1,4 @@
-<!-- qa-skills profile 2.3.1 -->
+<!-- qa-skills profile 2.4.0 -->
 # QA profile
 
 - Language of QA documents:
@@ -11,7 +11,7 @@
 - Run one test:
 - Test environment URL:
 - API definition:
-- Database type: postgres | mysql | sqlite | other | none
+- Database type: postgres | mysql | mariadb | sqlite | mssql | oracle | other | none
 - Environment variable with the read-only database URL:
 - Other environment variables needed (names only):
 - QA folder: qa/

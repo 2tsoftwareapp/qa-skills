@@ -2,7 +2,7 @@
 name: qa-run-and-report-tests
 description: Run tests, classify failures and write the test execution report or daily QA report. Use when asked to run tests or regression, find why a test run failed or is flaky, summarize results, or write today's QA or standup report. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.3.1"
+  version: "2.4.0"
 ---
 
 # qa-run-and-report-tests
@@ -30,13 +30,19 @@ Do not use for:
 ## Workflow
 
 1. Choose the output: manual run log, daily report or release report. A report request alone does not run tests; use existing results, `testcases.md`, sessions and bug files of that date.
-2. Manual run: record results in `3-output/reports/<yyyy-mm-dd>-execution.md` from [assets/execution-log.md](assets/execution-log.md), only for cases somebody ran.
+2. Manual run: record results in `3-output/reports/<yyyy-mm-dd>-execution.md` from [assets/execution-log.md](assets/execution-log.md), only for cases somebody ran. Then write them back with `update_status.py --log` (step 5).
 3. Automated run: use the profile commands and write JUnit XML to `3-output/evidence/` (`pytest --junitxml=r1.xml`, `npx playwright test --reporter=junit` with `PLAYWRIGHT_JUNIT_OUTPUT_NAME=r1.xml`, Maven writes `target/surefire-reports/`).
 4. Failures: run them once more and summarize both runs:
    `python3 <skill-dir>/scripts/summarize_results.py r1.xml --rerun r2.xml`
-5. Classify each failure with [references/failure-triage.md](references/failure-triage.md). Never weaken or skip a test to make it pass.
-6. Daily report: `3-output/reports/<yyyy-mm-dd>-daily.md` (several features: `qa/shared/reports/`) from [assets/report.md](assets/report.md). Count only work of that date.
-7. Release report: `qa/shared/reports/release-<name>.md` from [assets/release-report.md](assets/release-report.md), with a recommendation and what was not tested.
+5. Record the results in the Status column (matched by case ID):
+   `python3 <skill-dir>/scripts/update_status.py <testcases.md> --junit r1.xml --rerun r2.xml`
+   Manual run: `--log <execution.md>`. API checks: `--api <api-check.json transcript>`.
+6. Classify each failure with [references/failure-triage.md](references/failure-triage.md). Never weaken or skip a test to make it pass.
+7. Before a report, take the numbers from the script instead of counting:
+   `python3 <skill-dir>/scripts/report_stats.py qa --date <yyyy-mm-dd>` (`--out status.xlsx` with `uv run`; also csv, tsv, json, md, docx).
+   Check that nothing is missing: `python3 <skill-dir>/scripts/trace_coverage.py qa/features/<feature> --tests <test folder>`.
+8. Daily report: `3-output/reports/<yyyy-mm-dd>-daily.md` (several features: `qa/shared/reports/`) from [assets/report.md](assets/report.md). Count only work of that date.
+9. Release report: `qa/shared/reports/release-<name>.md` from [assets/release-report.md](assets/release-report.md), with a recommendation and what was not tested.
 
 See [references/example.md](references/example.md).
 

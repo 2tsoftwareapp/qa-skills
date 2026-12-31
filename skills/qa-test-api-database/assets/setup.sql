@@ -1,4 +1,4 @@
--- qa-skills setup 2.3.1
+-- qa-skills setup 2.4.0
 -- Setup for <case IDs>. Run by the tester on a test database, never by the agent.
 -- Parameters: <name and meaning of each placeholder>
 BEGIN;

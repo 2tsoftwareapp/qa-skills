@@ -1,4 +1,4 @@
-<!-- qa-skills session 2.3.1 -->
+<!-- qa-skills session 2.4.0 -->
 # Session: <yyyy-mm-dd> <area>
 
 - Charter: Explore <area> with <data or tool> to find <risk>

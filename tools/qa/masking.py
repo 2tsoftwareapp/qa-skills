@@ -1,7 +1,7 @@
 """Mask secrets and personal data in text. Shared by mask_evidence.py and api_check.py."""
 import re
 
-VERSION = "2.3.1"
+VERSION = "2.4.0"
 
 SECRET_KEY = r"(?:authorization|cookie|set-cookie|password|passwd|pwd|secret|token|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|session(?:[_-]?id)?)"
 

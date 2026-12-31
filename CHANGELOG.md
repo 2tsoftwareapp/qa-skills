@@ -4,6 +4,20 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semanti
 
 One version covers the whole plugin: manifests, the 8 skills, their scripts, templates and references.
 
+## [2.4.0] - 2026-12-31
+
+### Added
+- `read_document.py`: txt, md, json, csv, tsv, xlsx with metadata, docx, pdf.
+- `import_testcases.py`: existing test case files to `testcases.md`.
+- `update_status.py`, `report_stats.py`, `trace_coverage.py`: results back into the cases, report numbers, coverage gaps.
+- `export_testcases.py`: also docx, tsv, json, md.
+- `db_query.py`: MariaDB, SQL Server, Oracle, and `--out` to save the rows.
+
+### Changed
+- `update_status.py` also takes manual execution logs (`--log`) and `api_check.py` transcripts (`--api`).
+- A status such as `automated (fail 2026-12-31)` still counts as automated; report numbers count its result.
+- `db_query.py` refuses duplicate column names instead of dropping one.
+
 ## [2.3.1] - 2026-12-31
 
 ### Fixed

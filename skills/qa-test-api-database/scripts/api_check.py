@@ -14,7 +14,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-VERSION = "2.3.1"
+VERSION = "2.4.0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 try:
     from masking import mask

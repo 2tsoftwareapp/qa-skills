@@ -1,4 +1,4 @@
-<!-- qa-skills learning-plan 2.3.1 -->
+<!-- qa-skills learning-plan 2.4.0 -->
 # Learning plan
 
 - Starting point:

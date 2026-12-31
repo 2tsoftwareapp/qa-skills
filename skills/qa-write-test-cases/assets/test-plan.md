@@ -1,4 +1,4 @@
-<!-- qa-skills test-plan 2.3.1 -->
+<!-- qa-skills test-plan 2.4.0 -->
 # Test plan: <release or sprint>
 
 ## Goal

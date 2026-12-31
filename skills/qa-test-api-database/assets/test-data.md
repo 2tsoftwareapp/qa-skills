@@ -1,4 +1,4 @@
-<!-- qa-skills test-data 2.3.1 -->
+<!-- qa-skills test-data 2.4.0 -->
 # <Feature> test data
 
 | Name | Purpose (case IDs) | How it is created | Values or generator | How it is removed |

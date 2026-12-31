@@ -2,7 +2,7 @@
 name: qa-learn-automation
 description: Coach a manual tester toward automation using their own project, with the next small exercise. Use when asked how to learn test automation, what to learn or automate next, for a learning roadmap, or to reduce repetitive daily QA work. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.3.1"
+  version: "2.4.0"
 ---
 
 # qa-learn-automation

@@ -1,9 +1,9 @@
 ---
 name: qa-test-api-database
 description: Test API behavior and verify the stored data in the database, and create or clean up test data. Use when asked to test an endpoint, check database records with SQL, verify backend business rules, or prepare test data. Always load this skill before answering such a request, even a short one.
-compatibility: The query script needs uv or Python with psycopg/pymysql; SQLite needs only Python.
+compatibility: The query script needs uv or Python with the database driver; SQLite needs only Python.
 metadata:
-  version: "2.3.1"
+  version: "2.4.0"
 ---
 
 # qa-test-api-database
@@ -40,7 +40,8 @@ Do not use for:
 6. No framework, or a quick check: write `2-process/api-check.json` from [assets/api-check.json](assets/api-check.json) and run
    `python3 <skill-dir>/scripts/api_check.py <api-check.json> --base-url-env BASE_URL --out qa/features/<feature>/3-output/evidence/api-check.json`
 7. After each write request, verify the database. For rejected requests verify that nothing was written.
-8. Save results to `3-output/evidence/` and set each case status in `testcases.md`.
+8. Save results to `3-output/evidence/` and write them into `testcases.md` (give the full path; `update_status.py` belongs to `qa-run-and-report-tests`):
+   `python3 <skill-dir>/../qa-run-and-report-tests/scripts/update_status.py <testcases.md> --api <evidence>/api-check.json`
 
 See [references/example.md](references/example.md).
 
@@ -52,8 +53,18 @@ Prefer a client the project already uses. Otherwise use the shared tool `<skill-
 uv run <skill-dir>/../../tools/qa/db_query.py --url-env DATABASE_URL --file qa/features/login/2-process/sql/verify-user.sql --params '["a@example.com"]'
 ```
 
-- `--url-env` is the **name** of the variable holding the URL (`postgresql://`, `mysql://`, `sqlite:///path`). Never put the URL on the command line.
-- Placeholders: `%s` for PostgreSQL and MySQL, `?` for SQLite.
+- `--url-env` is the **name** of the variable holding the URL. Never put the URL on the command line.
+- `--out result.xlsx` saves the rows (also csv, tsv, json, md, docx).
+
+| Database | URL | Command | Placeholder |
+|---|---|---|---|
+| PostgreSQL | `postgresql://user:pass@host:5432/db` | `uv run` | `%s` |
+| MySQL, MariaDB | `mysql://` or `mariadb://user:pass@host:3306/db` | `uv run` | `%s` |
+| SQLite | `sqlite:///path` | `uv run` or `python3` | `?` |
+| SQL Server | `mssql://user:pass@host:1433/db` | `uv run --with pymssql` | `%s` |
+| Oracle | `oracle://user:pass@host:1521/service` | `uv run --with oracledb` | `:1`, `:2` |
+
+SQL Server has no read-only transaction: the account must be read-only.
 - Only single read statements are accepted. Ask for a read-only database account; the script check is a second layer, not the real protection.
 
 Read [references/safe-queries.md](references/safe-queries.md) when writing database code in tests.
