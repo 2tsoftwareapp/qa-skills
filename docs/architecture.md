@@ -63,6 +63,8 @@ flowchart TB
 | Read a spec, ask the BA | `qa-write-test-cases` | analysis.md | `2-process/analysis.md` |
 | Plan a sprint or release | `qa-write-test-cases` | test-plan.md | `qa/shared/reports/` |
 | Write test cases | `qa-write-test-cases` | testcases.md | `2-process/testcases.md` |
+| Response time and load | `qa-test-api-database` | none | `3-output/evidence/` |
+| Review test cases blind | `qa-write-test-cases` | review.md | `2-process/review.md` |
 | Prepare test data | `qa-test-api-database` | test-data.md | `2-process/data/` |
 | Check data with SQL | `qa-test-api-database` | setup.sql, verify.sql, cleanup.sql | `2-process/sql/` |
 | Test an API | `qa-test-api-database` | api-check.json | `3-output/evidence/` |
@@ -147,6 +149,11 @@ PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle, MongoDB (find and aggreg
 ## Checks
 
 `python3 evals/check.py` (structure), `python3 -m unittest discover -s evals -p 'test_*.py'` (scripts), `evals/triggers.json` (skill selection prompts).
+
+## Review and methods
+
+- Reviews are blind: the reviewer lists what to test from the source before seeing the cases, by a sub-agent when the harness can delegate, so no harness-specific agent files are shipped.
+- Black, white and grey box, levels and types: `qa-write-test-cases`; percentiles and load tests: `qa-test-api-database`.
 
 ## Limits
 - Masking is pattern based and does not process images.

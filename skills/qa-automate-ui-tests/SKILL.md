@@ -2,7 +2,7 @@
 name: qa-automate-ui-tests
 description: Turn selected test cases into automated UI (end-to-end) tests in the project's own framework, using page objects. Use when asked to automate a test case, write or fix Playwright, Cypress, Selenium or Appium tests, create page objects, or start an automation project. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.5.0"
+  version: "2.6.0"
 ---
 
 # qa-automate-ui-tests
@@ -36,6 +36,7 @@ Do not use for:
 5. Page objects hold locators and actions, tests hold assertions: [references/page-objects.md](references/page-objects.md).
 6. Put the case ID in the test name. Create data through the API, clean it up.
 7. Run the new tests twice.
+   Playwright CLI, MCP or Test Agents wanted, or a test was generated or healed by a tool: [references/agent-tools.md](references/agent-tools.md).
 8. Check the code and fix what it reports: `python3 <skill-dir>/scripts/check_ui_tests.py <test folder>`
 9. Intermittent failure: follow [references/flaky-tests.md](references/flaky-tests.md).
 10. Set the case status to `automated` in `testcases.md`. Test code stays in the test folder, not in `qa/`.

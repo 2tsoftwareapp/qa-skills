@@ -1,4 +1,4 @@
-<!-- qa-skills heuristics 2.5.0 -->
+<!-- qa-skills heuristics 2.6.0 -->
 # Exploration heuristics
 
 | Area | Try |
@@ -13,5 +13,13 @@
 | Time | time zone change, end of month, leap day |
 
 Tours, one per session: money path (what earns or costs money), interrupted user, first-time user, data lifecycle (create, edit, export, delete).
+
+## SFDIPOT: what to cover
+
+Structure (what it is made of), Function (what it does), Data (what it processes), Interfaces (how it connects), Platform (what it depends on), Operations (how people really use it), Time (timing, order, dates).
+
+## FEW HICCUPPS: why is this a bug?
+
+A behavior is suspect when it is inconsistent with: Familiar problems, Explainability, the World, History of the product, Image of the company, Comparable products, Claims (spec, help, ads), User desires, the Product itself, its Purpose, Statutes and standards. Name the one that applies in the note.
 
 Stop a thread when three tries show nothing new. Write what you saw, not what you assume.

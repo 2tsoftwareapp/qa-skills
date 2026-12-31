@@ -1,4 +1,4 @@
-<!-- qa-skills test-design-techniques 2.5.0 -->
+<!-- qa-skills test-design-techniques 2.6.0 -->
 # Test design techniques
 
 Pick by the shape of the rule. Examples use login: password 8 to 64 characters, account locked after 5 failures.
@@ -31,6 +31,12 @@ Cover each valid transition once, then each invalid one (log in while locked). C
 
 ## Pairwise
 Browser x role x language: cover every pair of values once, not every combination.
+
+## Example mapping
+Before writing cases for a story, sort what you know into four lists: the story, its rules, one or more concrete examples per rule, and open questions. A rule without an example is not understood yet; many questions mean the story is not ready.
+
+## CRUD matrix
+Rows are functions, columns are the data entities; mark C (create), R, U, D. An entity nobody deletes or updates is a gap to ask about. Test one full life: create, read, update, read, delete, read again.
 
 ## Checklist by input type
 | Input | Try |

@@ -1,9 +1,9 @@
 ---
 name: qa-test-api-database
-description: Test API behavior and verify the stored data in the database, and create or clean up test data. Use when asked to test an endpoint, check records in SQL databases or MongoDB, verify backend business rules, or prepare test data. Always load this skill before answering such a request, even a short one.
+description: Test API behavior and verify the stored data in the database, and create or clean up test data. Use when asked to test an endpoint, check records in SQL databases or MongoDB, verify backend business rules, prepare test data, or measure response time under load (P50, P95, P99). Always load this skill before answering such a request, even a short one.
 compatibility: The query script needs uv or Python with the database driver; SQLite needs only Python.
 metadata:
-  version: "2.5.0"
+  version: "2.6.0"
 ---
 
 # qa-test-api-database
@@ -17,6 +17,7 @@ Checks API behavior together with the stored data, using test data the run creat
 - Testing an endpoint or a backend business rule
 - Verifying records with SQL
 - Preparing or cleaning up test data
+- Measuring response time under load
 
 Do not use for:
 
@@ -42,6 +43,7 @@ Do not use for:
 7. After each write request, verify the database. For rejected requests verify that nothing was written.
 8. Save results to `3-output/evidence/` and write them into `testcases.md` (give the full path; `update_status.py` belongs to `qa-run-and-report-tests`):
    `python3 <skill-dir>/../qa-run-and-report-tests/scripts/update_status.py <testcases.md> --api <evidence>/api-check.json`
+9. Response time or load asked: follow [references/performance.md](references/performance.md), and agree the target and environment before sending load.
 
 See [references/example.md](references/example.md).
 
@@ -76,6 +78,7 @@ Read [references/safe-queries.md](references/safe-queries.md) when writing datab
 
 - `2-process/data/`, `2-process/sql/`
 - Tests in the repository test folder
+- Load scripts in `2-process/perf/`
 - `3-output/evidence/`
 
 ## Example

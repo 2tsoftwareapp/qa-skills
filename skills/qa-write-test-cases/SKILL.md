@@ -2,7 +2,7 @@
 name: qa-write-test-cases
 description: Turn a specification, ticket or screen into an analysis and numbered test cases, and decide which cases stay manual or get automated. Use when asked to write, review or design test cases or test scenarios, analyze requirements, import or export test cases with Excel, Word or a team template, or assess test coverage and risk. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.5.0"
+  version: "2.6.0"
 ---
 
 # qa-write-test-cases
@@ -33,17 +33,19 @@ Do not use for:
    `uv run <skill-dir>/../../tools/qa/read_document.py <file>` (`--sheet`, `--json`, `--encoding`). For Excel it also lists comments, merged and hidden cells, dropdown lists and formulas. PDF tables are read too; a scanned PDF needs `--ocr vie+eng`, and OCR text must be checked against the document.
    The tester already has test cases in a file: import them instead of retyping, then report the extra columns it kept after `Status` and any skipped rows:
    `uv run <skill-dir>/scripts/import_testcases.py <file> --out qa/features/<feature>/2-process/testcases.md --feature <FEATURE>` (`--map "Column=Steps"` for other headings).
+   Reviewing the cases yourself (no sub-agent, new session or colleague): write phase 1 of the blind review now, before the analysis and the cases.
 2. Write `2-process/analysis.md` from [assets/analysis.md](assets/analysis.md): actors, fields and limits, rules with their source, states, questions, risks. Ask the tester the questions that change many cases first, at most three at a time.
 3. Never invent an expected result. An unknown rule becomes a question and its case is `blocked: Q<n>`.
-4. For each rule choose a technique from [references/test-design-techniques.md](references/test-design-techniques.md). Cover main flow, validation, boundaries, permissions, state changes, errors, double submit.
+4. For each rule choose a technique from [references/test-design-techniques.md](references/test-design-techniques.md). Cover main flow, validation, boundaries, permissions, state changes, errors, double submit. Black, white or grey box, test level and test type: [references/test-methods.md](references/test-methods.md).
 5. Write `2-process/testcases.md` from [assets/testcases.md](assets/testcases.md). One behavior per case, concrete data, observable result, `<br>` between steps. IDs `TC-<FEATURE>-001`; never renumber, mark old ones `retired`.
 6. Set the layer of each case with [references/automation-decision.md](references/automation-decision.md).
 7. Check the file and fix every line it reports:
    `python3 <skill-dir>/scripts/check_testcases.py qa/features/<feature>/2-process/testcases.md`
 8. Fill the Coverage table of the analysis: every rule has a case or a question.
-9. File wanted: `uv run <skill-dir>/scripts/export_testcases.py <testcases.md> --out <feature>.xlsx`. Also `.docx`, `.pdf`; `.csv`, `.tsv`, `.json`, `.md` work with `python3`.
+9. Review the cases blind. When the harness can start sub-agents, delegate phase 1 and phase 2 to a new one; review yourself only when it cannot. Follow [references/blind-review.md](references/blind-review.md), and record it in `2-process/review.md` from [assets/review.md](assets/review.md). Asked only to review existing cases: skip steps 1 to 8 except reading the source, and do not open or import the cases before phase 1 is saved.
+10. File wanted: `uv run <skill-dir>/scripts/export_testcases.py <testcases.md> --out <feature>.xlsx`. Also `.docx`, `.pdf`; `.csv`, `.tsv`, `.json`, `.md` work with `python3`.
    The team or customer has its own Excel layout: add `--template <team.xlsx>` (`--sheet`, `--map "Column=Field"`), then report the columns it says were left or not placed. Put it in `3-output/reports/`.
-10. Planning a sprint or release instead of one feature: write `qa/shared/reports/test-plan-<name>.md` from [assets/test-plan.md](assets/test-plan.md).
+11. Planning a sprint or release instead of one feature: write `qa/shared/reports/test-plan-<name>.md` from [assets/test-plan.md](assets/test-plan.md).
 
 See [references/example.md](references/example.md).
 
@@ -51,6 +53,7 @@ See [references/example.md](references/example.md).
 
 - `2-process/analysis.md`
 - `2-process/testcases.md`
+- `2-process/review.md`
 
 ## Example
 
@@ -66,7 +69,7 @@ Result: Cases for 7, 8, 64 and 65 characters; a question asking whether spaces c
 
 ## Done when
 
-Every rule in the spec has a case or a question. Report: number of cases by priority and layer, open questions, next step (`qa-test-api-database`, `qa-automate-ui-tests` or manual execution).
+Every rule in the spec has a case or a question. The blind review findings are answered. Report: number of cases by priority and layer, who reviewed and whether it was blind, open questions, next step (`qa-test-api-database`, `qa-automate-ui-tests` or manual execution).
 
 ## Workspace rules
 

@@ -6,6 +6,15 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semanti
 
 One version covers the whole plugin: manifests, the 8 skills, their scripts, templates and references.
 
+## [2.6.0] - 2026-12-31 🔍
+
+### ✨ Added
+- Blind review of test cases (sub-agent, colleague or self) with a `review.md` template.
+- Black, white and grey box methods, test levels and types; example mapping and CRUD matrix.
+- Response time percentiles (P50, P95, P97, P99) and load test kinds, with a k6 example.
+- Regression selection, risk scoring, SFDIPOT and FEW HICCUPPS.
+- Optional Playwright CLI, MCP and Test Agents, with blind review of generated tests.
+
 ## [2.5.0] - 2026-12-31 🚀
 
 ### ✨ Added

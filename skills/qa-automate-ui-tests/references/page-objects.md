@@ -1,4 +1,4 @@
-<!-- qa-skills page-objects 2.5.0 -->
+<!-- qa-skills page-objects 2.6.0 -->
 # Page objects
 
 - One class per screen or large component.

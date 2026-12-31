@@ -1,4 +1,4 @@
-<!-- qa-skills analysis 2.5.0 -->
+<!-- qa-skills analysis 2.6.0 -->
 # <Feature> analysis
 
 - Source: <spec file, ticket, version>
@@ -30,6 +30,8 @@
 | Q1 | | | | |
 
 ## Risks
+Impact and likelihood are 1 (low) to 3 (high). Priority is their product: 6 to 9 high, 3 to 4 medium, 1 to 2 low.
+
 | Risk | Impact | Likelihood | Priority | How it is tested |
 |---|---|---|---|---|
 

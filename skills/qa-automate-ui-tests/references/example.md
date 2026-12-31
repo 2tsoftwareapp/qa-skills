@@ -1,4 +1,4 @@
-<!-- qa-skills example 2.5.0 -->
+<!-- qa-skills example 2.6.0 -->
 # Example: TC-LOGIN-005
 
 Page object holds locators and actions:

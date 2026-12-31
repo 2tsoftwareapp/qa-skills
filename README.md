@@ -45,7 +45,7 @@ flowchart LR
   class OUT out
 ```
 
-Design: [docs/architecture.md](docs/architecture.md). Changes: [CHANGELOG.md](CHANGELOG.md), current version 2.5.0.
+Design: [docs/architecture.md](docs/architecture.md). Changes: [CHANGELOG.md](CHANGELOG.md), current version 2.6.0.
 
 ## 📦 Install
 
@@ -81,6 +81,8 @@ Open any project and ask your agent: "set up QA for this project" (`qa-setup-pro
 | 🔍 Read a spec, ask the BA | `qa-write-test-cases` | analysis.md | `2-process/analysis.md` |
 | 🗓️ Plan a sprint or release | `qa-write-test-cases` | test-plan.md | `qa/shared/reports/` |
 | ✍️ Write test cases | `qa-write-test-cases` | testcases.md | `2-process/testcases.md` |
+| 🙈 Review test cases blind | `qa-write-test-cases` | review.md | `2-process/review.md` |
+| ⏱️ Response time and load (P50, P95, P99) | `qa-test-api-database` | none | `3-output/evidence/` |
 | 🧬 Prepare test data | `qa-test-api-database` | test-data.md | `2-process/data/` |
 | 🗄️ Check data with SQL | `qa-test-api-database` | setup.sql, verify.sql, cleanup.sql | `2-process/sql/` |
 | 🔌 Test an API | `qa-test-api-database` | api-check.json | `3-output/evidence/` |

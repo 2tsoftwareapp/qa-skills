@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 
-VERSION = "2.5.0"
+VERSION = "2.6.0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 try:
     from testcase_table import rows

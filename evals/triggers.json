@@ -48,6 +48,14 @@
     "skill": "qa-report-bug"
   },
   {
+    "prompt": "Đo P95 và P99 của API đăng nhập khi có 50 người dùng",
+    "skill": "qa-test-api-database"
+  },
+  {
+    "prompt": "Review blind bộ test case đăng nhập",
+    "skill": "qa-write-test-cases"
+  },
+  {
     "prompt": "What is the capital of France?",
     "skill": null
   },
