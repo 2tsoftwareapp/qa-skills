@@ -19,6 +19,8 @@ PATTERNS = [
     # JSON and HAR: "password": "x", and HAR {"name": "Authorization", "value": "x"}
     (re.compile(r'("[\w-]*%s"\s*:\s*)"(?:[^"\\]|\\.)*"' % SECRET_KEY, re.I), r'\1"***"'),
     (re.compile(r'("name"\s*:\s*"%s"\s*,\s*"value"\s*:\s*)"(?:[^"\\]|\\.)*"' % SECRET_KEY, re.I), r'\1"***"'),
+    # XML and SOAP: <password>x</password>, <ns:token type="a">x</ns:token>
+    (re.compile(r"(<(?:[\w-]+:)?[\w-]*%s(?:\s[^<>]*)?(?<!/)>)[^<]+(?=</)" % SECRET_KEY, re.I), r"\1***"),
     # Headers and logs: Authorization: Bearer x, Cookie: a=1; b=2
     (re.compile(r"^([ \t>]*(?:authorization|cookie|set-cookie|x-api-key)[ \t]*:[ \t]*).+$", re.I | re.M), r"\1***"),
     (re.compile(r"\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}"), r"\1 ***"),

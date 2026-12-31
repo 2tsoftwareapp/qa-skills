@@ -8,8 +8,9 @@ import re
 import sys
 import urllib.error
 import urllib.request
+import uuid
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 VERSION = "2.7.0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
@@ -79,12 +80,32 @@ def auth(tracker, token, user=None):
     return {"Authorization": f"Bearer {token}"}  # Jira Server and Data Center
 
 
-def send(base, path, data, headers):
-    request = urllib.request.Request(base + path, data=json.dumps(data).encode(), method="POST",
-                                     headers={"Content-Type": "application/json", **headers})
+def attachment(path):
+    """(name, bytes, masked). Text files are masked; other files are sent as they are."""
+    data = Path(path).read_bytes()
+    name = re.sub(r'[\r\n"\\]', "_", Path(path).name)
+    try:
+        if b"\x00" not in data:
+            return name, mask(data.decode("utf-8")).encode(), True
+    except UnicodeDecodeError:
+        pass
+    return name, data, False
+
+
+def multipart(name, data):
+    boundary = uuid.uuid4().hex
+    head = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\n'
+            "Content-Type: application/octet-stream\r\n\r\n")
+    return head.encode() + data + f"\r\n--{boundary}--\r\n".encode(), f"multipart/form-data; boundary={boundary}"
+
+
+def send(base, path, data, headers, content_type="application/json"):
+    body = data if isinstance(data, bytes) else json.dumps(data).encode()
+    request = urllib.request.Request(base + path, data=body, method="POST",
+                                     headers={"Content-Type": content_type, **headers})
     try:
         with OPENER.open(request, timeout=30) as response:
-            return json.loads(response.read())
+            return json.loads(response.read() or b"null")
     except urllib.error.HTTPError as e:
         detail = mask(e.read().decode("utf-8", errors="replace"))[:500]
         raise ValueError(f"the tracker answered {e.code}: {detail}") from None
@@ -110,6 +131,7 @@ def main():
     ap.add_argument("--user-env", help="Jira Cloud: name of the variable with the account e-mail")
     ap.add_argument("--issue-type", default="Bug", help="Jira issue type")
     ap.add_argument("--format", choices=["markdown", "textile"], default="textile", help="Redmine text formatting")
+    ap.add_argument("--attach", action="append", default=[], metavar="FILE", help="file to attach, repeatable")
     ap.add_argument("--send", action="store_true", help="create the issue; without it nothing is sent")
     a = ap.parse_args()
     try:
@@ -117,14 +139,31 @@ def main():
         text = markup(text, "jira" if a.to == "jira" else a.format)
         path, data = payload(a.to, a.project, title, text, a.issue_type)
         base = check_url(variable(a.url_env))
+        files = [attachment(f) for f in a.attach]
         if not a.send:
             print(f"NOT SENT. Would POST to {base}{path}\n" + json.dumps(data, ensure_ascii=False, indent=2))
+            for name, content, masked in files:
+                note = "text, masked" if masked else "NOT masked: check it, mask images with mask_evidence.py first"
+                print(f"Attachment {name} ({len(content)} bytes, {note})")
             return
         headers = auth(a.to, variable(a.token_env), variable(a.user_env) if a.user_env else None)
+        if a.to == "redmine" and files:  # Redmine takes the files first and links them by token
+            data["issue"]["uploads"] = [
+                {"token": send(base, f"/uploads.json?filename={quote(name)}", content, headers,
+                               "application/octet-stream")["upload"]["token"], "filename": name}
+                for name, content, _ in files]
         answer = send(base, path, data, headers)
         url = f"{base}/issues/{answer['issue']['id']}" if a.to == "redmine" else f"{base}/browse/{answer['key']}"
         with Path(a.bug_file).open("a", encoding="utf-8") as f:
             f.write(f"\n- Tracker: {url}\n")
+        if a.to == "jira":  # after the link is saved, so a failed upload cannot create a second issue
+            for name, content, _ in files:
+                body, content_type = multipart(name, content)
+                try:
+                    send(base, f"/rest/api/2/issue/{answer['key']}/attachments", body,
+                         {**headers, "X-Atlassian-Token": "no-check"}, content_type)
+                except (OSError, ValueError) as e:
+                    raise ValueError(f"created {url} but {name} was not attached, add it by hand: {e}") from None
     except (OSError, ValueError, KeyError, TypeError) as e:
         sys.exit(str(e))
     print(f"created {url}")

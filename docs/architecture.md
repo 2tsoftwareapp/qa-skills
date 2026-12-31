@@ -127,7 +127,7 @@ flowchart LR
 | json, jsonl | yes | json | a list of objects is read as a table |
 | csv, tsv | yes | yes | |
 | xlsx, xlsm | yes | xlsx | reads sheets, hidden and merged cells, comments, links, lists, formulas |
-| docx | yes | docx | paragraphs, headings and tables; no comments or images |
+| docx | yes | docx | paragraphs, headings, tables and comments; `--images` saves the pictures |
 | pdf | text and tables | pdf | scanned pages need `--ocr`; written PDF needs a system font (`QA_PDF_FONT`) |
 | xls | yes | no | merged cells and comments |
 | doc | through LibreOffice | no | without LibreOffice: save as docx |
@@ -149,7 +149,7 @@ PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle, MongoDB (find and aggreg
 
 ## Checks
 
-`python3 evals/check.py` (structure), `python3 -m unittest discover -s evals -p 'test_*.py'` (scripts), `evals/triggers.json` (skill selection prompts).
+`python3 evals/check.py` (structure), `python3 -m unittest discover -s evals -p 'test_*.py'` (scripts), `evals/triggers.json` with `evals/run_triggers.py` (skill selection, run by hand).
 
 ## Project fit
 
@@ -162,7 +162,7 @@ PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle, MongoDB (find and aggreg
 - Black, white and grey box, levels and types: `qa-write-test-cases`; percentiles and load tests: `qa-test-api-database`.
 
 ## Limits
-- Masking is pattern based and does not process images.
-- `api_check.py` handles JSON over HTTP.
-- MongoDB, MySQL, MariaDB and SQL Server connections are not tested against a server (to test later).
-- `send_bug.py` is tested against a fake server only; it does not attach files.
+- Masking is pattern based. In images it hides only what tesseract reads, so each image needs a look.
+- `api_check.py` handles HTTP only (JSON, form, multipart, XML and text).
+- MySQL, MariaDB and MongoDB connections were tried by hand against real servers; SQL Server was not. CI does not run against any of them.
+- `send_bug.py` was tried by hand against Jira Cloud; Redmine is tested against a fake server only.

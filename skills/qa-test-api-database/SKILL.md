@@ -43,6 +43,7 @@ Do not use for:
 7. After each write request, verify the database. For rejected requests verify that nothing was written.
 8. Save results to `3-output/evidence/` and write them into `testcases.md` (give the full path; `update_status.py` belongs to `qa-run-and-report-tests`):
    `python3 <skill-dir>/../qa-run-and-report-tests/scripts/update_status.py <testcases.md> --api <evidence>/api-check.json`
+   For other payloads, a request takes `form` (URL encoded), `form` with `files` (`{field: path}`, multipart, paths relative to the check file), or a text `body` with its `Content-Type` header (XML, SOAP, GraphQL text). `expect` also takes `contains` (text or list), `headers` (`{name: part of the value}`) and `xml` (`{path: text}`, for example `user/name`).
 9. Response time or load asked: follow [references/performance.md](references/performance.md), and agree the target and environment before sending load.
 
 See [references/example.md](references/example.md).
@@ -65,7 +66,7 @@ uv run <skill-dir>/../../tools/qa/db_query.py --url-env DATABASE_URL --file qa/f
 | SQLite | `sqlite:///path` | `uv run` or `python3` | `?` |
 | SQL Server | `mssql://user:pass@host:1433/db` | `uv run --with pymssql` | `%s` |
 | Oracle | `oracle://user:pass@host:1521/service` | `uv run --with oracledb` | `:1`, `:2` |
-| MongoDB | `mongodb://user:pass@host:27017/db` | `uv run --with pymongo` | none |
+| MongoDB | `mongodb://user:pass@host:27017/db` or `mongodb+srv://user:pass@host/db` (the database name is required) | `uv run --with pymongo` | none |
 
 MongoDB takes JSON instead of SQL: `{"collection": "users", "find": {"email": "a@example.com"}}` or `{"collection": "users", "aggregate": [...]}`; `$out`, `$merge`, `$where`, `$function` are refused.
 
@@ -91,7 +92,7 @@ Result: Sent a valid and an invalid order, verified one row for the first and no
 
 - Asynchronous writes: poll the verify query with a time limit, no fixed sleep.
 - No database access: test the API only and report stored state as not verified.
-- `api_check.py` covers JSON over HTTP only; for other protocols use the project's client.
+- `api_check.py` covers HTTP only; for gRPC, WebSocket or message queues use the project's client.
 - No delete endpoint: give the tester a `cleanup-*.sql` file and list the created IDs.
 
 ## Done when

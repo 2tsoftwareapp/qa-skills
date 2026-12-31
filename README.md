@@ -103,7 +103,7 @@ Open any project and ask your agent: "set up QA for this project" (`qa-setup-pro
 | 📥 **Read** | txt, md, json, csv, tsv, xlsx and xls (comments, merged and hidden cells), docx, doc (needs LibreOffice), pdf (tables, OCR), browser HAR |
 | 📤 **Write** | xlsx (also into your own template), docx, pdf, csv, tsv, json, md |
 | 🗄️ **Query** (read-only) | PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle, MongoDB |
-| 🎫 **Bug trackers** | Redmine, Jira (preview first, sent only on request) |
+| 🎫 **Bug trackers** | Redmine, Jira with attachments (preview first, sent only on request) |
 
 🔄 **Test case loop:** import your Excel sheet → check → run → results written back by case ID → report numbers → export.
 
@@ -124,8 +124,12 @@ qa/
 
 ```bash
 python3 evals/check.py
-uv run --no-project --with openpyxl --with python-docx --with pdfplumber --with xlrd --with fpdf2 --with xlwt python -m unittest discover -s evals -p 'test_*.py'
+uv run --no-project --with openpyxl --with python-docx --with pdfplumber --with xlrd --with fpdf2 --with xlwt --with pillow python -m unittest discover -s evals -p 'test_*.py'
 python3 evals/set_version.py <x.y.z>   # new release, then update CHANGELOG.md
 ```
 
-`evals/triggers.json` lists prompts and the skill each one should activate.
+`evals/triggers.json` lists prompts and the skill each one should activate; `python3 evals/run_triggers.py` checks them with Claude Code (uses your account).
+
+## 📄 License
+
+[MIT](LICENSE)

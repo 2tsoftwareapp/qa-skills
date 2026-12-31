@@ -128,13 +128,50 @@ def read_xlsx(path, only=None):
     return "", tables
 
 
-def read_docx(path):
+def docx_images(element, part):
+    """(name, bytes) of the pictures inside one paragraph or table."""
+    from docx.oxml.ns import qn
+
+    for blip in element.iter(qn("a:blip")):
+        image = part.related_parts.get(blip.get(qn("r:embed")))
+        if image is not None:
+            yield Path(str(image.partname)).name, image.blob
+
+
+def docx_comments(document):
+    """One line per comment: author, the commented text and the comment."""
+    from docx.oxml import parse_xml
+    from docx.oxml.ns import qn
+
+    part = next((r.target_part for r in document.part.rels.values()
+                 if r.reltype.endswith("/comments") and not r.is_external), None)
+    if part is None:
+        return []
+    anchors, opened = {}, set()
+    for node in document.element.body.iter():
+        if node.tag == qn("w:commentRangeStart"):
+            opened.add(node.get(qn("w:id")))
+        elif node.tag == qn("w:commentRangeEnd"):
+            opened.discard(node.get(qn("w:id")))
+        elif node.tag == qn("w:t"):
+            for key in opened:
+                anchors[key] = anchors.get(key, "") + (node.text or "")
+    lines = []
+    for comment in parse_xml(part.blob).iter(qn("w:comment")):
+        said = " ".join("".join(t.text or "" for t in p.iter(qn("w:t"))) for p in comment.iter(qn("w:p"))).strip()
+        anchor = anchors.get(comment.get(qn("w:id")))
+        lines.append(f"- {comment.get(qn('w:author')) or 'unknown'}" + (f' on "{anchor}"' if anchor else "") + f": {said}")
+    return lines
+
+
+def read_docx(path, images=None):
     from docx import Document
     from docx.table import Table
 
     text, tables = [], []
     document = Document(str(path))
     for block in document.iter_inner_content():
+        pictures = list(docx_images(block._element, document.part))
         if isinstance(block, Table):
             rows, filled, seen = [], [], set()
             for r, row in enumerate(block.rows):
@@ -146,6 +183,14 @@ def read_docx(path):
         elif block.text.strip():
             level = re.match(r"Heading (\d)", block.style.name or "")
             text.append(("#" * int(level.group(1)) + " " if level else "") + block.text.strip())
+        for name, data in pictures:
+            if images:
+                Path(images).mkdir(parents=True, exist_ok=True)
+                (Path(images) / name).write_bytes(data)
+            text.append(f"[image: {(Path(images) / name).as_posix() if images else name}]")
+    comments = docx_comments(document)
+    if comments:
+        text.append("## Comments\n\n" + "\n".join(comments))
     return "\n\n".join(text), tables
 
 
@@ -218,16 +263,16 @@ def read_xls(path, only=None):
     return "", tables
 
 
-def read_doc(path):
+def read_doc(path, images=None):
     office = shutil.which("soffice") or shutil.which("libreoffice")
     if not office:
         raise ReadError(f"{path}: .doc needs LibreOffice; install it or save the file as docx")
     with tempfile.TemporaryDirectory() as folder:
         command(office, "--headless", "--convert-to", "docx", "--outdir", folder, path.resolve())
-        return read_docx(Path(folder) / f"{path.stem}.docx")
+        return read_docx(Path(folder) / f"{path.stem}.docx", images)
 
 
-def read(path, sheet=None, encoding=None, ocr=None):
+def read(path, sheet=None, encoding=None, ocr=None, images=None):
     """{"format", "text", "tables": [{"name", "rows", "meta"}]} of one file."""
     path = Path(path)
     kind = path.suffix.lower().lstrip(".")
@@ -241,9 +286,9 @@ def read(path, sheet=None, encoding=None, ocr=None):
         elif kind == "xls":
             text, tables = read_xls(path, sheet)
         elif kind == "doc":
-            text, tables = read_doc(path)
+            text, tables = read_doc(path, images)
         elif kind == "docx":
-            text, tables = read_docx(path)
+            text, tables = read_docx(path, images)
         elif kind == "pdf":
             text, tables = read_pdf(path, ocr)
         else:
@@ -292,9 +337,10 @@ def main():
     ap.add_argument("--sheet", help="only this Excel sheet")
     ap.add_argument("--encoding")
     ap.add_argument("--ocr", metavar="LANG", help="read a scanned PDF with tesseract, for example vie+eng")
+    ap.add_argument("--images", metavar="DIR", help="save the pictures of a Word file into this folder")
     a = ap.parse_args()
     try:
-        result = read(a.file, a.sheet, a.encoding, a.ocr)
+        result = read(a.file, a.sheet, a.encoding, a.ocr, a.images)
     except (ReadError, OSError) as e:
         sys.exit(str(e))
     print(json.dumps(result, ensure_ascii=False, indent=2) if a.json else to_markdown(result))

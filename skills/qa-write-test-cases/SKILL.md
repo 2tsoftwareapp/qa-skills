@@ -30,7 +30,7 @@ Do not use for:
 
 1. Read `qa/features/<feature>/1-input/`. Save pasted text or a readable link there first. Nothing to read and no app to look at: ask.
    Excel, Word, PDF, CSV or JSON input: read it with the shared tool (give its full path):
-   `uv run <skill-dir>/../../tools/qa/read_document.py <file>` (`--sheet`, `--json`, `--encoding`). For Excel it also lists comments, merged and hidden cells, dropdown lists and formulas. PDF tables are read too; a scanned PDF needs `--ocr vie+eng`, and OCR text must be checked against the document.
+   `uv run <skill-dir>/../../tools/qa/read_document.py <file>` (`--sheet`, `--json`, `--encoding`). For Excel it also lists comments, merged and hidden cells, dropdown lists and formulas. For Word it lists comments and marks pictures; `--images <folder in 2-process>` saves them so you can look at them. PDF tables are read too; a scanned PDF needs `--ocr vie+eng`, and OCR text must be checked against the document.
    The tester already has test cases in a file: import them instead of retyping, then report the extra columns it kept after `Status` and any skipped rows:
    `uv run <skill-dir>/scripts/import_testcases.py <file> --out qa/features/<feature>/2-process/testcases.md --feature <FEATURE>` (`--map "Column=Steps"` for other headings).
    Reviewing the cases yourself (no sub-agent, new session or colleague): write phase 1 of the blind review now, before the analysis and the cases.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Send the requests of a JSON check file, compare status and fields, save a masked transcript.
+"""Send the requests of a JSON check file, compare status, fields, headers and text, save a masked transcript.
 
 The base URL and secrets come from environment variables. In the check file, ${NAME} is replaced
 by the variable NAME and ${unique} by a value that is new for every run.
@@ -13,6 +13,8 @@ import urllib.error
 import urllib.request
 import uuid
 from pathlib import Path
+from urllib.parse import urlencode
+from xml.etree import ElementTree
 
 VERSION = "2.7.0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
@@ -48,25 +50,72 @@ def field(body, dotted):
     return body
 
 
-def send(base, request, timeout):
-    body = request.get("body")
-    data = None if body is None else json.dumps(body).encode()
-    headers = {"Content-Type": "application/json", **request.get("headers", {})}
+def encode(request, folder):
+    """(bytes, headers). "body" is JSON, or raw text when a non-JSON Content-Type is set.
+    "form" is URL encoded; with "files" ({field: path}) it becomes multipart."""
+    headers = dict(request.get("headers", {}))
+    given = next((v for k, v in headers.items() if k.lower() == "content-type"), "")
+    body, form, files = request.get("body"), request.get("form"), request.get("files")
+    if body is not None and (form is not None or files):
+        raise ValueError('use "body" or "form"/"files", not both')
+    if files:
+        boundary = uuid.uuid4().hex
+        parts = [(k, "", str(v).encode()) for k, v in (form or {}).items()]
+        parts += [(k, f'; filename="{Path(v).name}"', (folder / v).read_bytes()) for k, v in files.items()]
+        data = b"".join(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"{extra}\r\n\r\n'.encode()
+                        + content + b"\r\n" for k, extra, content in parts) + f"--{boundary}--\r\n".encode()
+        kind = f"multipart/form-data; boundary={boundary}"
+    elif form is not None:
+        data, kind = urlencode(form, doseq=True).encode(), "application/x-www-form-urlencoded"
+    else:
+        raw = isinstance(body, str) and given and "json" not in given.lower()
+        data = None if body is None else (body if raw else json.dumps(body)).encode()
+        kind = "application/json"
+    if not given:
+        headers["Content-Type"] = kind
+    return data, headers
+
+
+def send(base, request, timeout, folder=Path(".")):
+    data, headers = encode(request, folder)
     req = urllib.request.Request(base.rstrip("/") + request["path"], data=data, headers=headers,
                                  method=request.get("method", "GET"))
     try:
         with OPENER.open(req, timeout=timeout) as response:
-            status, raw = response.status, response.read()
+            status, received, raw = response.status, response.headers, response.read()
     except urllib.error.HTTPError as e:
-        status, raw = e.code, e.read()
+        status, received, raw = e.code, e.headers, e.read()
     text = raw.decode("utf-8", errors="replace")
     try:
-        return status, json.loads(text)
+        return status, received, json.loads(text)
     except ValueError:
-        return status, text
+        return status, received, text
 
 
-def run(checks, base, timeout=10):
+def other_expectations(expected, received, body):
+    """Checks for responses that are not JSON: "headers", "contains" and "xml" ({path: text})."""
+    problems = []
+    for name, value in expected.get("headers", {}).items():
+        if str(value) not in (received.get(name) or ""):
+            problems.append(f"header {name} is {received.get(name)!r}, expected to contain {value!r}")
+    wanted = expected.get("contains", [])
+    text = body if isinstance(body, str) else json.dumps(body, ensure_ascii=False)
+    problems += [f"body does not contain {w!r}" for w in ([wanted] if isinstance(wanted, str) else wanted) if w not in text]
+    if expected.get("xml"):
+        try:
+            root = ElementTree.fromstring(text.encode())
+        except ElementTree.ParseError as e:
+            return problems + [f"body is not XML: {e}"]
+        for path, value in expected["xml"].items():
+            found = root.find(path)
+            if found is None:
+                problems.append(f"xml {path} missing")
+            elif (found.text or "") != str(value):
+                problems.append(f"xml {path} is {found.text!r}, expected {value!r}")
+    return problems
+
+
+def run(checks, base, timeout=10, folder=Path(".")):
     variables = {**os.environ, "unique": uuid.uuid4().hex[:8]}
     results = []
     for check in checks:
@@ -74,7 +123,7 @@ def run(checks, base, timeout=10):
         try:
             request = expand(check["request"], variables)
             entry["request"] = request
-            status, body = send(base, request, timeout)
+            status, received, body = send(base, request, timeout, folder)
             entry["response"] = {"status": status, "body": body}
             expected = expand(check["expect"], variables)
             if status != expected["status"]:
@@ -87,6 +136,7 @@ def run(checks, base, timeout=10):
                     continue
                 if actual != value:
                     entry["problems"].append(f"field {path} is {actual!r}, expected {value!r}")
+            entry["problems"] += other_expectations(expected, received, body)
             for name, path in check.get("save", {}).items():
                 variables[name] = field(body, path)
         except (OSError, ValueError, KeyError, IndexError, TypeError) as e:
@@ -108,7 +158,8 @@ def main():
     base = os.environ.get(a.base_url_env)
     if not base or not base.startswith(("http://", "https://")):
         sys.exit(f"{a.base_url_env} must hold an http(s) URL")
-    results = run(json.loads(Path(a.check_file).read_text(encoding="utf-8")), base)
+    check_file = Path(a.check_file)
+    results = run(json.loads(check_file.read_text(encoding="utf-8")), base, folder=check_file.parent)
     for r in results:
         print(("PASS " if r["passed"] else "FAIL ") + r["id"] + "".join(f"\n  {mask(p)}" for p in r["problems"]))
     if a.out:

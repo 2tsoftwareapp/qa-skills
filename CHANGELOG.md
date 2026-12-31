@@ -6,6 +6,22 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semanti
 
 One version covers the whole plugin: manifests, the 8 skills, their scripts, templates and references.
 
+## [Unreleased]
+
+### ✨ Added
+- MIT license.
+- `send_bug.py --attach`: files on the Redmine or Jira issue; text files are masked.
+- `read_document.py`: comments of Word files; `--images` saves their pictures.
+- `api_check.py`: form, multipart and text bodies; `contains`, `headers` and `xml` expectations.
+- `mask_evidence.py`: screenshots, through tesseract OCR.
+- Tests also run on macOS.
+- `evals/run_triggers.py`: checks which skill each prompt of `triggers.json` activates.
+
+### 🐛 Fixed
+- Masking covers secrets in XML elements.
+- `db_query.py` says to add the database name when a MongoDB URL has none.
+- Changelog compare links for 2.3.0 to 2.7.0.
+
 ## [2.7.0] - 2026-12-31 🧩
 
 ### ✨ Added
@@ -125,7 +141,12 @@ One version covers the whole plugin: manifests, the 8 skills, their scripts, tem
 
 - First set of topic skills.
 
-[2.3.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.2.0...main
+[2.7.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.6.0...v2.7.0
+[2.6.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.5.0...v2.6.0
+[2.5.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.4.0...v2.5.0
+[2.4.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.3.1...v2.4.0
+[2.3.1]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.3.0...v2.3.1
+[2.3.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/2tsoftwareapp/qa-skills/compare/95656ab...v2.0.0

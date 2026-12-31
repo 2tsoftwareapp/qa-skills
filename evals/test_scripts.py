@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -512,6 +513,130 @@ class TestScripts(unittest.TestCase):
         self.assertNotIn("hunter22", data["issue"]["description"])
         self.assertNotEqual(run("qa-report-bug", "send_bug.py", self.put("d.md", "# a\n"), "--to", "redmine", "--project",
                                 "qa", "--url-env", "U", env={"U": "http://tracker.example.com"}).returncode, 0)
+
+    def serve(self, handler):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_port}"
+
+    def test_send_bug_attaches_files_and_masks_text(self):
+        hits = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                hits.append((self.path, dict(self.headers), self.rfile.read(int(self.headers["Content-Length"]))))
+                self.send_response(201)
+                self.end_headers()
+                self.wfile.write(json.dumps({"upload": {"token": "t1"}, "issue": {"id": 1}, "key": "QA-1"}).encode())
+
+            def log_message(self, *args):
+                pass
+
+        env = {"T_URL": self.serve(Handler), "T_KEY": "k"}
+        log = self.put("app log.txt", "password: hunter22\n")
+        for tracker, bug in (("redmine", self.put("a.md", "# Bug a\n")), ("jira", self.put("b.md", "# Bug b\n"))):
+            args = (bug, "--to", tracker, "--project", "qa", "--url-env", "T_URL", "--token-env", "T_KEY", "--attach", log)
+            self.assertIn("text, masked", run("qa-report-bug", "send_bug.py", *args, env=env).stdout)
+            done = run("qa-report-bug", "send_bug.py", *args, "--send", env=env)
+            self.assertEqual(done.returncode, 0, done.stderr)
+        upload, issue, jira_issue, jira_file = hits
+        self.assertEqual(upload[0], "/uploads.json?filename=app%20log.txt")
+        self.assertEqual(json.loads(issue[2])["issue"]["uploads"], [{"token": "t1", "filename": "app log.txt"}])
+        self.assertEqual(jira_file[0], "/rest/api/2/issue/QA-1/attachments")
+        self.assertEqual(jira_file[1]["X-Atlassian-Token"], "no-check")
+        for body in (upload[2], jira_file[2]):
+            self.assertIn(b"password: ***", body)
+            self.assertNotIn(b"hunter22", body)
+
+    def test_api_check_form_files_raw_and_xml(self):
+        seen = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                seen.append((self.headers["Content-Type"], self.rfile.read(int(self.headers["Content-Length"]))))
+                self.send_response(200)
+                self.send_header("Content-Type", "application/xml")
+                self.end_headers()
+                self.wfile.write(b"<r><user><name>An</name></user></r>")
+
+            def log_message(self, *args):
+                pass
+
+        base = self.serve(Handler)
+        sys.path.insert(0, str(ROOT / "skills/qa-test-api-database/scripts"))
+        import api_check
+
+        self.put("up.txt", "hello")
+        expect = {"status": 200, "headers": {"content-type": "xml"}, "contains": "<name>An", "xml": {"user/name": "An"}}
+        requests = [{"form": {"a": "1 2"}}, {"form": {"a": "1"}, "files": {"f": "up.txt"}},
+                    {"body": "<q/>", "headers": {"content-type": "text/xml"}}, {"body": "plain"}]
+        checks = [{"id": str(i), "request": {"method": "POST", "path": "/", **r}, "expect": expect}
+                  for i, r in enumerate(requests)]
+        results = api_check.run(checks, base, folder=self.dir)
+        self.assertEqual([r["problems"] for r in results], [[]] * 4)
+        self.assertEqual(seen[0], ("application/x-www-form-urlencoded", b"a=1+2"))
+        self.assertTrue(seen[1][0].startswith("multipart/form-data") and b"hello" in seen[1][1])
+        self.assertEqual(seen[2], ("text/xml", b"<q/>"))
+        self.assertEqual(seen[3], ("application/json", b'"plain"'))
+        wrong = api_check.other_expectations({"xml": {"user/name": "B"}, "contains": ["zz"]}, {}, "<r/>")
+        self.assertEqual(wrong, ["body does not contain 'zz'", "xml user/name missing"])
+
+    def test_word_comments_and_images_are_read(self):
+        try:
+            import docx
+            from docx.opc.constants import RELATIONSHIP_TYPE
+            from PIL import Image
+        except ImportError:
+            self.skipTest("python-docx or Pillow not installed")
+        if not hasattr(docx.Document(), "add_comment"):
+            self.skipTest("this python-docx cannot write comments")
+        picture = self.dir / "shot.png"
+        Image.new("RGB", (4, 4)).save(picture)
+        document = docx.Document()
+        paragraph = document.add_paragraph("Lock after 5 tries")
+        document.add_comment(paragraph.runs, text="Per user or per IP?", author="An")
+        document.add_picture(str(picture))
+        document.save(self.dir / "s.docx")
+        from read_document import read
+
+        result = read(self.dir / "s.docx", images=self.dir / "img")
+        self.assertIn('- An on "Lock after 5 tries": Per user or per IP?', result["text"])
+        self.assertIn("[image: ", result["text"])
+        self.assertEqual(len(list((self.dir / "img").iterdir())), 1)
+
+    def test_image_masking_picks_only_secret_words(self):
+        from mask_evidence import secret_boxes
+
+        words = [(1, "password:", "a"), (1, "hunter22", "b"), (2, "Email", "c"), (2, "an@x.test", "d"),
+                 (3, "4111", "e"), (3, "1111", "f"), (3, "1111", "g"), (3, "1111", "h"), (4, "Login", "i")]
+        self.assertEqual(secret_boxes(words), ["b", "d", "e", "f", "g", "h"])
+
+    def test_xml_secrets_are_masked(self):
+        from masking import mask
+
+        self.assertEqual(mask('<a:password x="1">p1</a:password><name>An</name><token/>ok</x>'),
+                         '<a:password x="1">***</a:password><name>An</name><token/>ok</x>')
+
+    def test_masked_image_hides_the_text(self):
+        try:
+            from PIL import Image, ImageDraw, ImageFont
+            font = ImageFont.load_default(size=28)
+        except (ImportError, TypeError):
+            self.skipTest("Pillow 10.1 or newer not installed")
+        if not shutil.which("tesseract"):
+            self.skipTest("tesseract not installed")
+        image = Image.new("RGB", (640, 80), "white")
+        ImageDraw.Draw(image).text((20, 20), "password: hunter22", fill="black", font=font)
+        image.save(self.dir / "shot.png")
+        done = subprocess.run([sys.executable, str(ROOT / "tools/qa/mask_evidence.py"), str(self.dir / "shot.png"),
+                               "--out-dir", str(self.dir / "out")], capture_output=True, encoding="utf-8", check=False)
+        self.assertIn("(1 words hidden", done.stdout, done.stderr)
+        read = subprocess.run(["tesseract", str(self.dir / "out/shot.png"), "stdout"], capture_output=True,
+                              encoding="utf-8", check=False).stdout
+        self.assertNotIn("hunter22", read)
+        self.assertIn("password", read)
 
     def test_import_reports_tables_it_cannot_read(self):
         sys.path.insert(0, str(ROOT / "skills/qa-write-test-cases/scripts"))

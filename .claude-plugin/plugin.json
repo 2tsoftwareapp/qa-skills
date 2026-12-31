@@ -2,6 +2,7 @@
   "name": "qa-skills",
   "version": "2.7.0",
   "description": "QA skills for testers: from manual testing to automation.",
+  "license": "MIT",
   "author": {
     "name": "2tsoftwareapp"
   }

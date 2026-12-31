@@ -8,11 +8,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         python: ["3.9", "3.13"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv run --no-project --python ${{ matrix.python }} python evals/check.py
-      - run: uv run --no-project --python ${{ matrix.python }} --with openpyxl --with python-docx --with pdfplumber --with xlrd --with fpdf2 --with xlwt python -m unittest discover -s evals -p "test_*.py"
+      - run: uv run --no-project --python ${{ matrix.python }} --with openpyxl --with python-docx --with pdfplumber --with xlrd --with fpdf2 --with xlwt --with pillow python -m unittest discover -s evals -p "test_*.py"

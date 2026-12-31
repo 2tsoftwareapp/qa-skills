@@ -85,6 +85,8 @@ def mongo(url, text, limit):
     if extra or not query.get("collection") or ("find" in query) == ("aggregate" in query):
         raise ValueError("give collection and either find or aggregate")
     check_mongo(query)
+    if not urlsplit(url).path.strip("/"):
+        raise ValueError("add the database name to the URL: mongodb+srv://user:pass@host/<database>")
     client = driver("pymongo").MongoClient(url, serverSelectionTimeoutMS=10000)
     try:
         collection = client.get_default_database()[query["collection"]]
