@@ -1,19 +1,19 @@
 # qa-skills
 
-QA Skills Framework: From **Manual Tester → Senior Automation** (Vietnam market 2026).
+QA Skills Framework: From Manual Tester to Senior Automation.
 
-Focus on practical skills that raise salary: API + SQL + clean POM + fast regression.
+Practical skills that matter: API + SQL + clean Page Object Model + fast regression.
 
 ## Agent Skills (`.agents/skills/`)
 
 | Skill | Purpose |
 |-------|---------|
-| `pom-framework` | Clean Page Object Model architecture & templates |
+| `pom-framework` | Clean Page Object Model architecture and templates |
 | `api-sql-testing` | API + SQL verification and independent data |
-| `daily-qa-tasks` | Upgrade the 6 everyday tasks to Senior level |
-| `tool-stack-vn` | Tool & language choice for Product vs Banking |
-| `test-pyramid-vn` | Balanced pyramid instead of UI-heavy automation |
-| `90-day-roadmap` | Practical 90-day learning & execution plan |
+| `daily-qa-tasks` | Upgrade the six everyday tasks to senior level |
+| `tool-stack` | Language and tool selection guidance |
+| `test-pyramid` | Balanced pyramid instead of UI-heavy automation |
+| `90-day-roadmap` | Practical 90-day learning and execution plan |
 
 ## Architecture
 
@@ -39,6 +39,6 @@ npx playwright test
 
 - **1–30**: API + SQL + Git
 - **31–60**: Automate 10–15 core flows with POM
-- **61–90**: Parallel < 30 min, measure ROI, polish for CV
+- **61–90**: Parallel < 30 min, measure ROI, polish for portfolio
 
-See `docs/` and `.agents/skills/` for full details.
+See `.agents/skills/` for detailed, agent-ready instructions.
