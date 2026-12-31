@@ -164,5 +164,5 @@ PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle, MongoDB (find and aggreg
 ## Limits
 - Masking is pattern based. In images it hides only what tesseract reads, so each image needs a look.
 - `api_check.py` handles HTTP only (JSON, form, multipart, XML and text).
-- MySQL, MariaDB and MongoDB connections were tried by hand against real servers; SQL Server was not. CI does not run against any of them.
-- `send_bug.py` was tried by hand against Jira Cloud; Redmine is tested against a fake server only.
+- MySQL, MariaDB, MongoDB and SQL Server connections were tried by hand against real servers; CI does not run against any of them.
+- `send_bug.py` was tried by hand against Jira Cloud and Redmine 6; CI tests it against a fake server only.

@@ -7,7 +7,7 @@
 [![tests](https://github.com/2tsoftwareapp/qa-skills/actions/workflows/tests.yml/badge.svg)](https://github.com/2tsoftwareapp/qa-skills/actions/workflows/tests.yml)
 [![version](https://img.shields.io/github/v/tag/2tsoftwareapp/qa-skills?label=version&color=blue)](CHANGELOG.md)
 ![python](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)
-![platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows-555)
+![platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-555)
 
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-D97757)
 ![Codex](https://img.shields.io/badge/Codex-plugin-10A37F)
