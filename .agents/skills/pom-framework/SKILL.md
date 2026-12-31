@@ -1,54 +1,62 @@
 ---
 name: pom-framework
-description: Build and maintain a clean Page Object Model (POM) framework for UI automation with Playwright or Selenium. Use when creating pages, organizing locators, writing maintainable tests, or reviewing framework structure.
+description: Build and maintain a clean Page Object Model for UI automation. Use when creating pages, organizing locators, refactoring tests, or reviewing framework structure for Playwright or Selenium.
 ---
 
-# POM Framework Skill
+# Page Object Model Framework
 
-Create and maintain a clean, scalable Page Object Model for UI automation.
+Keep locators and actions inside page classes so tests stay readable and changes are localized.
 
 ## When to use
-- Starting a new automation project
-- Adding a new page/screen
-- Refactoring locators out of tests
-- Reviewing framework quality
+- Starting a new UI automation project
+- Adding a new screen or component
+- Moving locators out of test files
+- Reviewing or improving an existing framework
 
-## Rules
-1. Locators live **only** in Page classes.
-2. Tests call methods, never raw locators.
-3. No hard `sleep()`. Use Playwright auto-wait or explicit waits.
-4. Separate data, config, and actions.
-5. One page class per screen/component.
+## Core rules
+1. Locators exist only inside page classes.
+2. Tests call methods; they never touch raw locators.
+3. Never use hard `sleep()`. Rely on auto-waiting (Playwright) or explicit waits.
+4. Separate page actions, test data, and configuration.
+5. One page class per screen or major component.
 
-## Structure
+## Recommended structure
 ```
-pages/
-  LoginPage.ts
-  OrderPage.ts
-api/
-  UserApi.ts
-utils/
-  SqlHelper.ts
-tests/
-  login.spec.ts
+pages/          # Page objects
+api/            # API helpers for data
+utils/          # SQL, config, waits, reporting
+tests/          # Test files (clean)
+data/           # Test data files
+config/         # Environment configuration
 ```
 
-## Template (Playwright)
+## Playwright example
 ```typescript
+import { Page, Locator } from '@playwright/test';
+
 export class LoginPage {
-  constructor(private page: Page) {}
+  readonly username: Locator;
+  readonly password: Locator;
+  readonly submit: Locator;
+
+  constructor(private page: Page) {
+    this.username = page.getByLabel('Username');
+    this.password = page.getByLabel('Password');
+    this.submit = page.getByRole('button', { name: 'Login' });
+  }
 
   async login(user: string, pass: string) {
-    await this.page.getByLabel('Username').fill(user);
-    await this.page.getByLabel('Password').fill(pass);
-    await this.page.getByRole('button', { name: 'Login' }).click();
+    await this.username.fill(user);
+    await this.password.fill(pass);
+    await this.submit.click();
   }
 }
 ```
 
-## Checklist
-- [ ] Locators not in test files
-- [ ] Methods are readable and focused
-- [ ] Independent test data (via API)
-- [ ] Config externalized
-- [ ] Parallel-friendly (no shared state)
+## Review checklist
+- [ ] No locators inside test files
+- [ ] Methods are small and intention-revealing
+- [ ] Test data is created independently (preferably via API)
+- [ ] Configuration is externalized
+- [ ] Tests can run in parallel without shared state
+- [ ] Waits are explicit or framework-managed, never hard sleeps
