@@ -7,18 +7,13 @@ description: Build and maintain a clean Page Object Model for UI automation. Use
 
 Keep locators and actions inside page classes so tests stay readable and changes are localized.
 
-## When to use
-- Starting a new UI automation project
-- Adding a new screen or component
-- Moving locators out of test files
-- Reviewing or improving an existing framework
-
-## Core rules
+## Core Rules (non-negotiable)
 1. Locators exist only inside page classes.
 2. Tests call methods; they never touch raw locators.
 3. Never use hard `sleep()`. Rely on auto-waiting (Playwright) or explicit waits.
 4. Separate page actions, test data, and configuration.
 5. One page class per screen or major component.
+6. Test data must be independent (prefer API helpers).
 
 ## Recommended structure
 ```
@@ -53,10 +48,17 @@ export class LoginPage {
 }
 ```
 
-## Review checklist
+## Reflection Checklist (run before merging or finishing)
 - [ ] No locators inside test files
 - [ ] Methods are small and intention-revealing
+- [ ] No hard sleeps anywhere
 - [ ] Test data is created independently (preferably via API)
 - [ ] Configuration is externalized
 - [ ] Tests can run in parallel without shared state
-- [ ] Waits are explicit or framework-managed, never hard sleeps
+- [ ] Page objects do not contain assertions (assertions stay in tests)
+
+## Anti-patterns
+- Locators or waits buried in test files
+- God page classes that do too much
+- Hard-coded credentials or URLs
+- Shared mutable test data
