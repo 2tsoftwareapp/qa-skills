@@ -22,7 +22,7 @@ Use a balanced pyramid so most verification is fast and stable, while keeping a 
 | Thin E2E (UI) | 10–15% | QA | Medium | Medium | Cover critical user journeys only |
 | Exploratory | Continuous | QA | Slow | N/A | Discover unexpected issues |
 
-## Decision Process (Self-Consistency style)
+## Decision Process
 When deciding whether to automate a flow:
 1. Generate at least three independent assessments using the decision matrix below.
 2. Compare the conclusions.

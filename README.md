@@ -2,29 +2,41 @@
 
 Senior-level QA automation skills for AI agents.
 
-Standard `.agents` package. Drop it into any agent that supports Agent Skills.
+Plugin for Claude Code, Codex and Antigravity, built on the Agent Skills standard.
 
 ## Structure
 
 ```
-├── .agents/
-│   ├── skills/          # All skills (self-contained)
-│   └── tools/           # High-level common tools only
-├── automation/         # Reference Playwright framework example
-├── docs/               # Extra notes
-└── README.md
+├── skills/                       # All skills
+├── plugin.json                   # Codex + Antigravity
+├── .claude-plugin/               # Claude Code
+├── .agents/plugins/              # Codex marketplace
+├── automation/                   # Reference Playwright framework example
+└── docs/                         # Extra notes
 ```
 
 ## Install
 
-```bash
-# Project
-mkdir -p .agents/skills
-cp -r .agents/skills/* /path/to/your/project/.agents/skills/
+Pick one channel per agent. Installing twice can list each skill twice.
 
-# Or global (Codex example)
-mkdir -p ~/.agents/skills
-cp -r .agents/skills/* ~/.agents/skills/
+```bash
+# Claude Code (inside a session)
+/plugin marketplace add 2tsoftwareapp/qa-skills
+/plugin install qa-skills@qa-skills
+
+# Codex
+codex plugin marketplace add 2tsoftwareapp/qa-skills
+codex plugin add qa-skills@qa-skills
+
+# Antigravity
+agy plugin install https://github.com/2tsoftwareapp/qa-skills
+```
+
+Manual fallback, from a clone of this repo:
+
+```bash
+mkdir -p ~/.agents/skills && cp -r skills/* ~/.agents/skills/   # Codex, Antigravity
+mkdir -p ~/.claude/skills && cp -r skills/* ~/.claude/skills/   # Claude Code
 ```
 
 Start with the **`qa-automation`** skill.

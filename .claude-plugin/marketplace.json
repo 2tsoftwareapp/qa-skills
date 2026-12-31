@@ -1,0 +1,14 @@
+{
+  "name": "qa-skills",
+  "description": "QA skills for testers: from manual testing to automation.",
+  "owner": {
+    "name": "2tsoftwareapp"
+  },
+  "plugins": [
+    {
+      "name": "qa-skills",
+      "source": "./",
+      "description": "QA skills for testers: from manual testing to automation."
+    }
+  ]
+}

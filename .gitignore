@@ -6,3 +6,5 @@ test-results/
 __pycache__/
 *.pyc
 .DS_Store
+# Codex marketplace; overrides a global ".agents/" ignore
+!.agents/
