@@ -1,28 +1,28 @@
 ---
 name: daily-qa-tasks
-description: Upgrade the 6 everyday QA tasks from Manual to Senior Automation level. Use when reviewing daily work, mentoring juniors, or planning what to automate vs keep manual in Vietnamese teams.
+description: Upgrade the six everyday QA tasks from Manual to Senior Automation level. Use when reviewing daily work, mentoring, deciding what to automate, or planning a senior-level workflow.
 ---
 
-# Daily QA Tasks Skill
+# Daily QA Tasks
 
-Transform the 6 daily tasks that actually decide Senior Automation salary in Vietnam.
+Move from manual execution to senior-level ownership of the six core daily activities.
 
-## The 6 Tasks
+## The six tasks
 
-| Task | Manual | Senior Automation |
-|------|--------|-------------------|
-| Read Spec & choose cases | Write all test cases in Excel/Jira | Risk & ROI assessment — automate only high-repeat flows |
-| Test API & SQL | Occasional Postman | Backend logic first + multi-table JOIN verification |
-| Prepare test data | Manual form filling | API helpers that create & cleanup independent data |
-| Write & maintain script | None | Clean POM, locator stability, no hard sleep |
-| Debug & report bug | Screenshot + video | Trace Viewer + API payload + DB to pinpoint FE/BE/script |
-| Regression & report | 1–2 days manual | Parallel run 15–30 min + clear risk report for PM/BA |
+| Task | Manual approach | Senior Automation approach |
+|------|-----------------|----------------------------|
+| Read specification & select cases | Document every screen in detail | Assess risk and ROI; automate only high-frequency, stable flows |
+| Test API & database | Occasional manual API calls | Verify backend logic and data first; use multi-table queries for confirmation |
+| Prepare test data | Fill forms by hand each time | API helpers that create and clean up independent data |
+| Write & maintain scripts | None | Clean page objects, stable locators, no hard sleeps |
+| Debug & report issues | Screenshots and videos | Trace viewer, API payloads, and database state to isolate FE/BE/script problems |
+| Regression & reporting | 1–2 days of manual clicking | Parallel automated run (target 15–30 min) plus clear risk summary |
 
-## QA vs DevOps Boundary (Vietnam reality)
-- **85% QA owns**: business analysis, API/SQL, clean POM, locator & wait strategy, regression, reporting.
-- **15% coordination only**: read pipeline logs, attach test command to existing CI. Do not build Jenkins/GitLab Runner yourself.
+## Ownership boundary
+- **Core QA ownership**: business analysis, API and database verification, maintainable page objects, locator and wait strategy, regression execution, and reporting.
+- **Coordination only**: read pipeline logs and add an existing test command to a pipeline that DevOps already maintains. Do not build or own CI infrastructure.
 
-## Keep Manual
+## Keep manual
 - Exploratory testing
-- UX evaluation on frequently changing UI
-- Unstable third-party flows
+- UX evaluation on rapidly changing interfaces
+- Flows that depend on unstable third-party environments
