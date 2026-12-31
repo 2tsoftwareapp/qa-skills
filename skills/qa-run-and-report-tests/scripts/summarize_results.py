@@ -7,7 +7,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-VERSION = "2.3.0"
+VERSION = "2.3.1"
 CASE_ID = re.compile(r"TC(?:[-_][A-Z0-9]+)*?[-_]\d{3}")
 
 

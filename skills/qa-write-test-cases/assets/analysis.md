@@ -1,4 +1,4 @@
-<!-- qa-skills analysis 2.3.0 -->
+<!-- qa-skills analysis 2.3.1 -->
 # <Feature> analysis
 
 - Source: <spec file, ticket, version>

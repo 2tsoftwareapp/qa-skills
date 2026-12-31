@@ -1,4 +1,4 @@
-<!-- qa-skills flaky-tests 2.3.0 -->
+<!-- qa-skills flaky-tests 2.3.1 -->
 # Flaky test diagnosis
 
 Run the one test 10 times (`--repeat-each=10` in Playwright, a loop elsewhere), then alone and with the suite.

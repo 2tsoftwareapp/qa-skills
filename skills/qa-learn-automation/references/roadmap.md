@@ -1,4 +1,4 @@
-<!-- qa-skills roadmap 2.3.0 -->
+<!-- qa-skills roadmap 2.3.1 -->
 # Manual to automation
 
 Move on when the exit check passes. Day ranges are a guide for part-time study.
@@ -10,6 +10,7 @@ Move on when the exit check passes. Day ranges are a guide for part-time study.
 | Send the same request with curl or Postman | same response |
 | Find the row it created with SELECT and one JOIN | values match the screen |
 | Branch, commit, open a pull request with your test cases | reviewed and merged |
+
 Exit: one feature verified through API and database.
 
 ## Stage 2 (about days 31-60): first tests
@@ -19,6 +20,7 @@ Exit: one feature verified through API and database.
 | Turn 3 api cases into tests | pass twice in a row |
 | One page object and one UI test | passes, no fixed sleep |
 | Create and delete data inside the test | runs in any order |
+
 Exit: 10 valuable cases automated and stable.
 
 ## Stage 3 (about days 61-90): own the suite
@@ -28,6 +30,7 @@ Exit: 10 valuable cases automated and stable.
 | Debug a failure from a trace | cause named with evidence |
 | Fix one flaky test | 10 runs green |
 | Report minutes saved per sprint | team agrees with the numbers |
+
 Exit: the team runs the suite without you.
 
 Mobile and performance tools come after these.

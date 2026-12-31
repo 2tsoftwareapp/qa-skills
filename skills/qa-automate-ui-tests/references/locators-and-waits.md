@@ -1,4 +1,4 @@
-<!-- qa-skills locators-and-waits 2.3.0 -->
+<!-- qa-skills locators-and-waits 2.3.1 -->
 # Locators and waits
 
 | Prefer | Playwright | Selenium |

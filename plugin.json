@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "qa-skills",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "QA skills for testers: from manual testing to automation."
 }

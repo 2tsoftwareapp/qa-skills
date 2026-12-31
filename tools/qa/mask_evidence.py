@@ -4,13 +4,12 @@
 Pattern based: read the result before sharing it. Images are not processed.
 """
 import argparse
-import re
 import sys
 from pathlib import Path
 
 from masking import mask
 
-VERSION = "2.3.0"
+VERSION = "2.3.1"
 
 
 def main():

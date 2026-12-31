@@ -67,6 +67,18 @@ class TestScripts(unittest.TestCase):
         self.assertNotEqual(run("qa-setup-project", "init_workspace.py", "a", "--root", self.dir,
                                 "--qa-folder", "../out").returncode, 0)
 
+    def test_testcase_table_keeps_bad_ids_and_refuses_extra_cells(self):
+        typo = self.put("t.md", CASES + "| TC_LOGIN_004 | x | low | api | | 1. x | HTTP 200 | new |\n")
+        result = run("qa-write-test-cases", "check_testcases.py", typo)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("TC_LOGIN_004", result.stdout)
+        pipe = self.put("p.md", CASES + "| TC-LOGIN-004 | x | low | api | | a | b | HTTP 200 | new |\n")
+        out = self.dir / "out.csv"
+        result = run("qa-write-test-cases", "export_testcases.py", pipe, "--out", out)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("too many cells", result.stderr)
+        self.assertFalse(out.exists())
+
     def test_check_testcases(self):
         good = self.put("c.md", CASES)
         self.assertEqual(run("qa-write-test-cases", "check_testcases.py", good).returncode, 0)
@@ -139,6 +151,33 @@ class TestScripts(unittest.TestCase):
         saved = out.read_text(encoding="utf-8")
         self.assertNotIn("s3cret-pass", saved)
         self.assertNotIn("tok-123456", saved)
+
+    def test_api_check_reports_redirects_and_never_follows_them(self):
+        hits = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                hits.append(self.path)
+                self.send_response(302 if self.path == "/old" else 200)
+                self.send_header("Location", "/new")
+                self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            checks = self.put("r.json", json.dumps([{
+                "id": "moved", "request": {"path": "/old", "headers": {"Authorization": "Bearer x"}},
+                "expect": {"status": 302}}]))
+            result = run("qa-test-api-database", "api_check.py", checks, "--base-url-env", "BASE",
+                         env={"BASE": f"http://127.0.0.1:{server.server_port}"})
+        finally:
+            server.shutdown()
+            server.server_close()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(hits, ["/old"])
 
     def test_check_ui_tests(self):
         self.put("e2e/a.spec.ts", "test('TC-LOGIN-001 ok', async ({ page }) => {});\n")

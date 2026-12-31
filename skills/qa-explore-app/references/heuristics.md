@@ -1,4 +1,4 @@
-<!-- qa-skills heuristics 2.3.0 -->
+<!-- qa-skills heuristics 2.3.1 -->
 # Exploration heuristics
 
 | Area | Try |

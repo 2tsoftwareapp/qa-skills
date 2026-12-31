@@ -4,6 +4,18 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semanti
 
 One version covers the whole plugin: manifests, the 8 skills, their scripts, templates and references.
 
+## [2.3.1] - 2026-12-31
+
+### Fixed
+- `api_check.py` no longer follows redirects: a 3xx is reported as the status, and `Authorization` is not sent on to another URL.
+- `check_testcases.py` reports a mistyped case ID (`TC_LOGIN_002`, `LOGIN-002`) instead of skipping the row.
+- A test case row with an unescaped `|` stops with a message; export no longer writes shifted columns.
+- Text under the tables of `qa-learn-automation/references/roadmap.md` no longer renders as a table row.
+- Unused imports.
+
+### Removed
+- `common/` and `evals/sync_common.py`. The workspace rules are edited in each `SKILL.md`; `evals/check.py` fails when they differ.
+
 ## [2.3.0] - 2026-12-31
 
 ### Changed

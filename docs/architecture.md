@@ -97,7 +97,7 @@ flowchart TB
 | Decision | Reason | Cost |
 |---|---|---|
 | Skills split by daily task, not by topic | the request names a task | some knowledge is read by one skill only |
-| Shared programs in `tools/qa/`, instructions copied from `common/` into each SKILL.md | one copy of the code; the agent still reads the rules with the skill | copying a single skill folder is not enough: `tools/qa` must be installed next to `skills/` |
+| Shared programs in `tools/qa/`, the same workspace rules written in each SKILL.md | one copy of the code; the agent still reads the rules with the skill | copying a single skill folder is not enough: `tools/qa` must be installed next to `skills/` |
 | One release version for the whole plugin, listed in CHANGELOG.md | users install the plugin as one unit | a script changed alone still gets the new number |
 | Case ID links case, test, result and bug | traceability from manual to automated | IDs are never renumbered |
 | Database access read-only | a QA helper must not change data | setup and cleanup SQL are run by the tester |

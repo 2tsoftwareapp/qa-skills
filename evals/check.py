@@ -6,7 +6,6 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from set_version import header, programs, stamped
-from sync_common import synced
 
 ROOT = Path(__file__).resolve().parent.parent
 errors = []
@@ -39,9 +38,9 @@ for d in skills:
             target = (md.parent / link).resolve()
             if not target.exists() or not target.is_relative_to(d):
                 errors.append(f"{md.relative_to(ROOT)}: bad link {link}")
-for path, text, expected in synced():
-    if text != expected:
-        errors.append(f"{path.relative_to(ROOT)}: differs from common/, run evals/sync_common.py")
+blocks = {p.read_text(encoding="utf-8").partition("## Workspace rules")[2] for p in ROOT.glob("skills/*/SKILL.md")}
+if len(blocks) != 1 or "" in blocks:
+    errors.append("workspace rules differ between skills")
 release = json.loads((ROOT / "plugin.json").read_text())["version"]
 for script in programs():
     if f'\nVERSION = "{release}"\n' not in script.read_text(encoding="utf-8"):

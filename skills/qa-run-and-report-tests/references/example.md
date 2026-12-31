@@ -1,4 +1,4 @@
-<!-- qa-skills example 2.3.0 -->
+<!-- qa-skills example 2.3.1 -->
 # Example: daily report
 
 Summary: login API tested; lock after 5 failures does not work, so login should not ship as is.

@@ -21,7 +21,7 @@ flowchart LR
   TC --> LEARN["qa-learn-automation"]
 ```
 
-Design: [docs/architecture.md](docs/architecture.md). Changes: [CHANGELOG.md](CHANGELOG.md), current version 2.3.0.
+Design: [docs/architecture.md](docs/architecture.md). Changes: [CHANGELOG.md](CHANGELOG.md), current version 2.3.1.
 
 ## Install
 
@@ -85,7 +85,6 @@ qa/
 ## Develop
 
 ```bash
-python3 evals/sync_common.py     # after editing common/
 python3 evals/check.py
 python3 -m unittest discover -s evals -p 'test_*.py'
 python3 evals/set_version.py <x.y.z>   # new release, then update CHANGELOG.md

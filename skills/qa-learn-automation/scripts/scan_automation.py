@@ -2,12 +2,11 @@
 """Count automated and manual test cases per feature and list the next candidates."""
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 
 
-VERSION = "2.3.0"
+VERSION = "2.3.1"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 try:
     from testcase_table import rows

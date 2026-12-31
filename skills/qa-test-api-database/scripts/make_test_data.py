@@ -6,7 +6,7 @@ import sys
 import uuid
 
 
-VERSION = "2.3.0"
+VERSION = "2.3.1"
 
 
 def text_values(low, high):
@@ -42,7 +42,7 @@ def main():
     ap.add_argument("--min", type=int, default=1)
     ap.add_argument("--max", type=int, default=255)
     a = ap.parse_args()
-    if a.min > a.max or a.max > 1_000_000 and a.kind == "text":
+    if a.min > a.max or (a.max > 1_000_000 and a.kind == "text"):
         sys.exit("need min <= max, and max <= 1000000 for text")
     make = {"text": text_values, "int": int_values, "email": email_values}[a.kind]
     # valid: true or false from the limits given; null means the spec has to decide.

@@ -40,6 +40,7 @@ def main():
     version = sys.argv[1]
     for name in ("plugin.json", ".claude-plugin/plugin.json"):
         apply(ROOT / name, f'("version": ")({SEMVER})', rf"\g<1>{version}")
+    apply(ROOT / "README.md", f"(current version )({SEMVER})", rf"\g<1>{version}")
     for skill in ROOT.glob("skills/*/SKILL.md"):
         apply(skill, f'^(  version: ")({SEMVER})', rf"\g<1>{version}")
     for script in programs():

@@ -1,4 +1,4 @@
-<!-- qa-skills automation-decision 2.3.0 -->
+<!-- qa-skills automation-decision 2.3.1 -->
 # Manual or automated
 
 Automate when most answers are yes:

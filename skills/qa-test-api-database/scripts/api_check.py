@@ -14,7 +14,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-VERSION = "2.3.0"
+VERSION = "2.3.1"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 try:
     from masking import mask
@@ -47,6 +47,16 @@ def field(body, dotted):
     return body
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Report 3xx as the response: following it hides the status and resends Authorization to the new host."""
+
+    def redirect_request(self, *args):
+        return None
+
+
+OPENER = urllib.request.build_opener(NoRedirect)
+
+
 def send(base, request, timeout):
     body = request.get("body")
     data = None if body is None else json.dumps(body).encode()
@@ -54,7 +64,7 @@ def send(base, request, timeout):
     req = urllib.request.Request(base.rstrip("/") + request["path"], data=data, headers=headers,
                                  method=request.get("method", "GET"))
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as response:
+        with OPENER.open(req, timeout=timeout) as response:
             status, raw = response.status, response.read()
     except urllib.error.HTTPError as e:
         status, raw = e.code, e.read()
