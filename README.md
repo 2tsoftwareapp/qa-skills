@@ -10,6 +10,7 @@ Practical skills that matter: API + SQL + clean Page Object Model + fast regress
 |-------|---------|
 | `pom-framework` | Clean Page Object Model architecture and templates |
 | `api-sql-testing` | API + SQL verification and independent data |
+| `injection-prevention` | SQL and NoSQL injection prevention for code and tests |
 | `daily-qa-tasks` | Upgrade the six everyday tasks to senior level |
 | `tool-stack` | Language and tool selection guidance |
 | `test-pyramid` | Balanced pyramid instead of UI-heavy automation |
