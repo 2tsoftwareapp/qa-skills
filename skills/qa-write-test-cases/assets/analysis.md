@@ -1,4 +1,4 @@
-<!-- qa-skills analysis 2.7.0 -->
+<!-- qa-skills analysis 2.8.0 -->
 # <Feature> analysis
 
 - Source: <spec file, ticket, version>
@@ -23,6 +23,14 @@
 ## States and transitions
 | From | Event | To |
 |---|---|---|
+
+## Non-functional requirements (optional)
+| Area (performance, security, accessibility, compatibility, language) | Requirement | Source |
+|---|---|---|
+
+## Out of scope (optional)
+
+## Assumptions and dependencies (optional)
 
 ## Questions
 | ID | Question | Why it matters | Asked to | Answer |

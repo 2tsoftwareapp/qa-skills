@@ -66,5 +66,25 @@
   {
     "prompt": "Rename the variable x to count in app.py",
     "skill": null
+  },
+  {
+    "prompt": "Lập ma trận truy vết requirement và test case cho chức năng đăng nhập",
+    "skill": "qa-run-and-report-tests"
+  },
+  {
+    "prompt": "Prepare the UAT sign-off document for release 1.2",
+    "skill": "qa-run-and-report-tests"
+  },
+  {
+    "prompt": "Viết test strategy cho dự án này",
+    "skill": "qa-write-test-cases"
+  },
+  {
+    "prompt": "Lập báo cáo kết quả checklist accessibility cho bản phát hành này",
+    "skill": "qa-run-and-report-tests"
+  },
+  {
+    "prompt": "Write the performance test report from the k6 summary of our API load test",
+    "skill": "qa-test-api-database"
   }
 ]

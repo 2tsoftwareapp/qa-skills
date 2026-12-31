@@ -1,4 +1,4 @@
-<!-- qa-skills mobile 2.7.0 -->
+<!-- qa-skills mobile 2.8.0 -->
 # Mobile testing
 
 Record device, OS version, app build and network with every result.

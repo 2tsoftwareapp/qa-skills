@@ -78,6 +78,35 @@ class TestScripts(unittest.TestCase):
         self.assertNotEqual(run("qa-setup-project", "init_workspace.py", "a", "--root", self.dir,
                                 "--qa-folder", "../out").returncode, 0)
 
+    def test_old_and_new_case_columns_are_both_accepted(self):
+        old = self.put("old.md", "| ID | Title | Priority | Layer | Preconditions and data | Steps | Expected result | Status |\n"
+                                 "|---|---|---|---|---|---|---|---|\n| TC-A-001 | t | high | api | | 1. go | HTTP 200 | new |\n")
+        self.assertEqual(run("qa-write-test-cases", "check_testcases.py", old).returncode, 0)
+        source = self.put("sheet.csv", "Requirement ID,Test type,Title,Steps,Expected result\nR7,security,t,go,HTTP 403\n")
+        target = self.dir / "testcases.md"
+        out = run("qa-write-test-cases", "import_testcases.py", source, "--out", target, "--feature", "A")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        text = target.read_text(encoding="utf-8")
+        self.assertIn("| ID | Title | Requirement | Type |", text)
+        self.assertIn("| R7 | security |", text)
+
+    def test_traceability_matrix(self):
+        feature = self.dir / "qa/features/login"
+        self.put("qa/features/login/2-process/analysis.md",
+                 "| Rule | Description | Source |\n|---|---|---|\n| R1 | Password length | spec |\n| R2 | Lock | spec |\n| R3 | Unlock | spec |\n")
+        self.put("qa/features/login/2-process/testcases.md",
+                 "| ID | Title | Requirement | Steps | Expected result | Status |\n|---|---|---|---|---|---|\n"
+                 "| TC-LOGIN-001 | a | R1 | s | e | pass (2026-01-01) |\n| TC-LOGIN-002 | b | R1, R2 | s | e | fail (2026-01-01) |\n")
+        self.put("qa/features/login/3-output/bugs/lock.md", "- Test case / spec: TC-LOGIN-002\n")
+        target = feature / "3-output/reports/traceability.md"
+        out = run("qa-run-and-report-tests", "trace_coverage.py", feature, "--matrix", target)
+        self.assertTrue(target.is_file(), out.stderr)
+        text = target.read_text(encoding="utf-8")
+        self.assertIn("| R1 | Password length | TC-LOGIN-001, TC-LOGIN-002 | fail | lock.md |", text)
+        self.assertIn("| R3 | Unlock | none | no case | none |", text)
+        self.assertIn("at least one case: 2/3", text)
+        self.assertIn("all cases passed: 0/3", text)
+
     def test_setup_without_feature_then_check_reports_gaps(self):
         self.put("App.csproj", '<PackageReference Include="xunit" />')
         self.put(".github/workflows/ci.yml", "on: push")

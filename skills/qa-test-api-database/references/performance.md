@@ -1,4 +1,4 @@
-<!-- qa-skills performance 2.7.0 -->
+<!-- qa-skills performance 2.8.0 -->
 # Response time and load
 
 ## Percentiles

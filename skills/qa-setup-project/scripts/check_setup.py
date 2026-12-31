@@ -10,7 +10,7 @@ from pathlib import Path
 
 from detect_project import detect
 
-VERSION = "2.7.0"
+VERSION = "2.8.0"
 SKILLS = Path(__file__).resolve().parents[2]
 FIELD = re.compile(r"^- ([^:\n]+):[ \t]*(.*)$", re.M)
 STAMP = re.compile(r"qa-skills [\w-]+ (\d+\.\d+\.\d+)")
@@ -20,6 +20,7 @@ NEEDED = {
     "analysis.md": ["| Rule | Description |", "| Rule | Cases |"],
     "execution-log.md": ["| Case | Result"],
     "bug-report.md": ["# ", "- Severity:"],
+    "traceability.md": ["| <requirement> | | | | |"],
 }
 
 

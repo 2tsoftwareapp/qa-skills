@@ -1,4 +1,4 @@
-<!-- qa-skills stacks 2.7.0 -->
+<!-- qa-skills stacks 2.8.0 -->
 # Test commands by stack
 
 The repository's own scripts (package.json, Makefile, CI file) win over these defaults.

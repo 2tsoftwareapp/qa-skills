@@ -1,4 +1,4 @@
-<!-- qa-skills session 2.7.0 -->
+<!-- qa-skills session 2.8.0 -->
 # Session: <yyyy-mm-dd> <area>
 
 - Charter: Explore <area> with <data or tool> to find <risk>
@@ -12,6 +12,10 @@
 ## Notes
 | Time | Action and data | Observed | Kind (ok, bug?, question, idea) |
 |---|---|---|---|
+
+## Summary (optional)
+- Main findings:
+- Time split in percent (testing, bug investigation, setup):
 
 ## Possible bugs
 ## Questions

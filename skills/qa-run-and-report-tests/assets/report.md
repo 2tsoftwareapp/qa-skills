@@ -1,8 +1,12 @@
-<!-- qa-skills report 2.7.0 -->
+<!-- qa-skills report 2.8.0 -->
 # Daily QA report <yyyy-mm-dd>
 
 ## Summary
 <one or two sentences: state of the work and the main risk>
+
+## Progress against plan (optional)
+| Activity | Planned by today | Done | Note |
+|---|---|---|---|
 
 ## Done today
 | Task | Result | Link or file |

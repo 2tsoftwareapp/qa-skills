@@ -1,4 +1,4 @@
-<!-- qa-skills example 2.7.0 -->
+<!-- qa-skills example 2.8.0 -->
 # Example: login
 
 Spec: "Password 8 to 64 characters. After 5 failed logins the account is locked."
@@ -12,9 +12,9 @@ analysis.md (part):
 
 testcases.md (part):
 
-| ID | Title | Priority | Layer | Preconditions and data | Steps | Expected result | Status |
-|---|---|---|---|---|---|---|---|
-| TC-LOGIN-001 | Password of 8 characters accepted | high | api | new email | 1. Create the user | HTTP 201 and one user row | new |
-| TC-LOGIN-003 | Password of 7 characters rejected | high | api | new email | 1. Create the user | HTTP 400 and no row | new |
-| TC-LOGIN-009 | Fifth failure locks the account | high | api | existing user | 1. Fail 5 times<br>2. Log in with the right password | step 2 is rejected | new |
-| TC-LOGIN-010 | Locked account is unlocked | medium | manual | locked user | | unknown | blocked: Q1 |
+| ID | Title | Requirement | Type | Priority | Layer | Preconditions and data | Steps | Expected result | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| TC-LOGIN-001 | Password of 8 characters accepted | R1 | functional | high | api | new email | 1. Create the user | HTTP 201 and one user row | new |
+| TC-LOGIN-003 | Password of 7 characters rejected | R1 | functional | high | api | new email | 1. Create the user | HTTP 400 and no row | new |
+| TC-LOGIN-009 | Fifth failure locks the account | R2 | functional | high | api | existing user | 1. Fail 5 times<br>2. Log in with the right password | step 2 is rejected | new |
+| TC-LOGIN-010 | Locked account is unlocked | R2 | functional | medium | manual | locked user | | unknown | blocked: Q1 |

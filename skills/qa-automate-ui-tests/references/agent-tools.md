@@ -1,4 +1,4 @@
-<!-- qa-skills agent-tools 2.7.0 -->
+<!-- qa-skills agent-tools 2.8.0 -->
 # Browser tools for agents (optional)
 
 Check the Playwright version of the project first; these need a recent release. Ask before installing anything.

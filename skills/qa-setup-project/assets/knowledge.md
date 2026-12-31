@@ -1,4 +1,4 @@
-<!-- qa-skills knowledge 2.7.0 -->
+<!-- qa-skills knowledge 2.8.0 -->
 # QA knowledge
 
 What the team learned while testing and the next feature needs. Committed: no secrets, personal data or text copied from customer documents.

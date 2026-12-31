@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 
-VERSION = "2.7.0"
+VERSION = "2.8.0"
 FORMATS = (".csv", ".tsv", ".json", ".md", ".xlsx", ".docx", ".pdf")
 # PDF needs a font file with the letters of the text. QA_PDF_FONT overrides the search.
 FONTS = ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",

@@ -1,9 +1,14 @@
-<!-- qa-skills review 2.7.0 -->
+<!-- qa-skills review 2.8.0 -->
 # <Feature> review
 
 - Reviewer: sub-agent | new session | colleague | self, limited independence
 - Blind: yes | no, because <reason>
 - Source read:
+
+## Result
+- Verdict: approved | approved after fixes | rework
+- Findings by type:
+- Still open:
 
 ## Phase 1: independent list (written before seeing the cases)
 | No. | Condition | Source | Expected result | Priority |

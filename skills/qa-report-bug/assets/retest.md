@@ -1,4 +1,4 @@
-<!-- qa-skills retest 2.7.0 -->
+<!-- qa-skills retest 2.8.0 -->
 # Retest: <bug file or ID>
 
 - Fixed build and environment:
@@ -9,6 +9,12 @@
 | Original steps | | |
 | Same input, neighboring values | | |
 | Related cases (IDs) | | |
+
+## Regression scope (optional)
+| Case or area | Why chosen | Result |
+|---|---|---|
+
+## Not retested and why (optional)
 
 ## Verdict
 <verified fixed | still failing | fixed with a new problem (link)>

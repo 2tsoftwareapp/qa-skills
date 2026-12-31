@@ -1,7 +1,7 @@
 """An HTTP opener that never follows redirects. Shared by api_check.py and send_bug.py."""
 import urllib.request
 
-VERSION = "2.7.0"
+VERSION = "2.8.0"
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):

@@ -1,8 +1,10 @@
-<!-- qa-skills execution-log 2.7.0 -->
+<!-- qa-skills execution-log 2.8.0 -->
 # Manual execution: <feature> <yyyy-mm-dd>
 
 - Environment and build:
 - Tester:
+- Test round:
+- Start and end (optional):
 
-| Case | Result (pass, fail, blocked, not run) | Actual result if not pass | Evidence | Bug |
+| Case | Result (pass, fail, blocked, not run) | Actual result, or why blocked | Evidence | Bug |
 |---|---|---|---|---|

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Create the QA folders, the profile, the knowledge file and ignore rules, plus one feature when named. Safe to run again."""
+"""Create the QA folders, the profile, the shared files and ignore rules, plus one feature when named. Safe to run again."""
 import argparse
 import re
 import sys
 from pathlib import Path
 
-VERSION = "2.7.0"
+VERSION = "2.8.0"
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 FEATURE_DIRS = ["1-input", "2-process/data", "2-process/sql", "2-process/sessions",
                 "3-output/reports", "3-output/bugs", "3-output/evidence"]
@@ -31,10 +31,11 @@ def init(root, feature, folder="qa"):
         text = (ASSETS / "profile.md").read_text(encoding="utf-8")
         profile.write_text(text.replace("- QA folder: qa/", f"- QA folder: {folder}/"), encoding="utf-8")
         created.append("qa/profile.md")
-    knowledge = qa / "shared" / "knowledge.md"
-    if not knowledge.exists():
-        knowledge.write_text((ASSETS / "knowledge.md").read_text(encoding="utf-8"), encoding="utf-8")
-        created.append(knowledge.relative_to(root.resolve()).as_posix())
+    for name in ("knowledge.md", "glossary.md"):
+        shared = qa / "shared" / name
+        if not shared.exists():
+            shared.write_text((ASSETS / name).read_text(encoding="utf-8"), encoding="utf-8")
+            created.append(shared.relative_to(root.resolve()).as_posix())
     ignore = root / ".gitignore"
     old = ignore.read_text(encoding="utf-8") if ignore.exists() else ""
     rules = (ASSETS / "gitignore.txt").read_text(encoding="utf-8").splitlines()

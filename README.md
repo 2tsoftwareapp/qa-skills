@@ -45,7 +45,7 @@ flowchart LR
   class OUT out
 ```
 
-Design: [docs/architecture.md](docs/architecture.md). Changes: [CHANGELOG.md](CHANGELOG.md), current version 2.7.0.
+Design: [docs/architecture.md](docs/architecture.md). Changes: [CHANGELOG.md](CHANGELOG.md), current version 2.8.0.
 
 ## 📦 Install
 
@@ -91,6 +91,11 @@ Open any project and ask your agent: "set up QA for this project" (`qa-setup-pro
 | ▶️ Run cases by hand | `qa-run-and-report-tests` | execution-log.md | `3-output/reports/` |
 | 📊 Daily report | `qa-run-and-report-tests` | report.md | `3-output/reports/` |
 | 🚢 Release report | `qa-run-and-report-tests` | release-report.md | `qa/shared/reports/` |
+| 🔗 Requirement traceability | `qa-run-and-report-tests` | traceability.md | `3-output/reports/` |
+| ✍️ UAT sign-off | `qa-run-and-report-tests` | uat-signoff.md | `qa/shared/reports/` |
+| ☑️ Checklist report | `qa-run-and-report-tests` | checklist-report.md | `3-output/reports/` |
+| ⏱️ Performance report | `qa-test-api-database` | performance-report.md | `3-output/reports/` |
+| 🧭 Test strategy | `qa-write-test-cases` | test-strategy.md | `qa/shared/reports/` |
 | 🐞 Report a bug | `qa-report-bug` | bug-report.md | `3-output/bugs/` |
 | 🔂 Retest a fix | `qa-report-bug` | retest.md | `3-output/bugs/` |
 | 🎯 Choose what to automate | `qa-learn-automation` | automation-backlog.md | `qa/shared/` |
@@ -115,6 +120,7 @@ qa/
 ├── templates/   # optional: your own version of a built-in template
 ├── shared/
 │   ├── knowledge.md    # committed: what the team learned, read and updated by every skill
+│   ├── glossary.md     # committed: severity, priority, status and metric meanings
 │   └── data/, sql/, reports/
 └── features/<feature>/
     ├── 1-input/     # spec, ticket, screenshots

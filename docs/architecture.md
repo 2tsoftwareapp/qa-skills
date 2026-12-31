@@ -43,6 +43,7 @@ flowchart LR
 |---|---|---|
 | Project setup | `qa/profile.md`, `qa/templates/` | yes |
 | Cases and their status | `2-process/` | yes |
+| Severity, priority, status and metric meanings | `qa/shared/glossary.md` | yes |
 | Lessons: business rules, risk areas, recurring bugs, environment traps | `qa/shared/knowledge.md` | yes |
 | Bugs, reports, evidence | `3-output/` | no, may contain real data |
 
@@ -84,6 +85,11 @@ flowchart TB
 | Run cases by hand | `qa-run-and-report-tests` | execution-log.md | `3-output/reports/` |
 | Daily report | `qa-run-and-report-tests` | report.md | `3-output/reports/` |
 | Release report | `qa-run-and-report-tests` | release-report.md | `qa/shared/reports/` |
+| Requirement traceability | `qa-run-and-report-tests` | traceability.md | `3-output/reports/` |
+| UAT sign-off | `qa-run-and-report-tests` | uat-signoff.md | `qa/shared/reports/` |
+| Checklist report | `qa-run-and-report-tests` | checklist-report.md | `3-output/reports/` |
+| Performance report | `qa-test-api-database` | performance-report.md | `3-output/reports/` |
+| Test strategy | `qa-write-test-cases` | test-strategy.md | `qa/shared/reports/` |
 | Report a bug | `qa-report-bug` | bug-report.md | `3-output/bugs/` |
 | Retest a fix | `qa-report-bug` | retest.md | `3-output/bugs/` |
 | Choose what to automate | `qa-learn-automation` | automation-backlog.md | `qa/shared/` |

@@ -1,4 +1,4 @@
-<!-- qa-skills api-checklist 2.7.0 -->
+<!-- qa-skills api-checklist 2.8.0 -->
 # API checks per endpoint
 
 | Area | Check | Expected |

@@ -9,17 +9,19 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "2.7.0"
+VERSION = "2.8.0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 try:
     from read_document import ReadError, read
 except ImportError:
     sys.exit("shared tools not found: install the tools/qa folder next to the skills folder")
 
-FIELDS = ["ID", "Title", "Priority", "Layer", "Preconditions and data", "Steps", "Expected result", "Status"]
+FIELDS = ["ID", "Title", "Requirement", "Type", "Priority", "Layer", "Preconditions and data", "Steps", "Expected result", "Status"]
 ALIASES = {
     "ID": ["id", "tc id", "case id", "test case id", "testcase id", "no", "no.", "mã", "mã tc", "mã test case"],
     "Title": ["title", "summary", "name", "test case name", "test scenario", "description", "tiêu đề", "tên", "mô tả"],
+    "Requirement": ["requirement", "requirement id", "req id", "yêu cầu", "mã yêu cầu", "要件"],
+    "Type": ["type", "test type", "loại test", "loại kiểm thử", "テスト種別"],
     "Priority": ["priority", "ưu tiên", "độ ưu tiên", "優先度"],
     "Layer": ["layer", "tầng"],
     "Preconditions and data": ["preconditions and data", "precondition", "preconditions", "pre-condition",
@@ -213,7 +215,8 @@ def markdown(cases, title, extras=()):
     def line(values):
         return "| " + " | ".join(v.replace("|", "\\|") for v in values) + " |"
 
-    fields = [*FIELDS, *extras]
+    # Optional columns appear only when the source has them, so an old file keeps its layout.
+    fields = [f for f in FIELDS if f not in ("Requirement", "Type") or any(f in c for c in cases)] + extras
     lines = [f"# {title} test cases", "", line(fields), "|" + "---|" * len(fields)]
     lines += [line(c.get(f, "") for f in fields) for c in cases]
     return "\n".join(lines) + "\n"

@@ -6,10 +6,15 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semanti
 
 One version covers the whole plugin: manifests, the 8 skills, their scripts, templates and references.
 
-## [Unreleased]
+## [2.8.0] - 2027-01-01 📋
 
 ### ✨ Added
 - MIT license.
+- Performance report, checklist report and test strategy templates; the other templates gain result, scope and regression sections.
+- Requirement traceability matrix (`trace_coverage.py --matrix`) and UAT sign-off template.
+- `qa/shared/glossary.md`: shared severity, priority, status and metric definitions, created by setup.
+- Test cases have `Requirement` and `Type` columns; files without them still work.
+- Bug report, test plan and release report templates are complete enough to send to a customer (document control, impact, sign-off); sections marked `(optional)` are removed when unused.
 - `qa/shared/knowledge.md`: committed lessons file, created by setup, read and updated by every skill.
 - `send_bug.py --attach`: files on the Redmine or Jira issue; text files are masked.
 - `read_document.py`: comments of Word files; `--images` saves their pictures.
@@ -142,6 +147,7 @@ One version covers the whole plugin: manifests, the 8 skills, their scripts, tem
 
 - First set of topic skills.
 
+[2.8.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.7.0...v2.8.0
 [2.7.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.4.0...v2.5.0

@@ -1,11 +1,19 @@
-<!-- qa-skills bug-report 2.7.0 -->
+<!-- qa-skills bug-report 2.8.0 -->
 # <Area>: <what is wrong, under which condition>
 
 - Severity: critical | major | minor | trivial
-- Priority suggestion:
+- Priority suggestion: P1 | P2 | P3 | P4
+- Module:
 - Environment and build:
+- Reported by and date:
 - Test case / spec:
 - Reproducibility: always | sometimes (n/m) | not reproduced
+- Regression: yes, last good build <build> | no | unknown
+
+## Impact
+<who is affected, how often, what it costs them>
+
+## Preconditions (optional)
 
 ## Steps
 1.
@@ -16,6 +24,11 @@
 
 ## Evidence
 
-## Observed technical detail
+## Workaround
+<steps, or none known>
 
-## Suspected cause (unconfirmed)
+## Observed technical detail (optional)
+
+## Suspected cause (unconfirmed) (optional)
+
+## Related bugs (optional)
