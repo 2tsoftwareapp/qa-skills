@@ -2,74 +2,58 @@
 
 **QA Automation Framework for AI Agents**
 
-Install this into your agent to get senior-level QA automation capabilities: skills, tools, architecture guidance, and best practices.
-
-## What You Get
-
-- **Skills** — Ready-to-use agent skills for POM, API+SQL, test pyramid, daily workflow, etc.
-- **Tools** — Executable Python tools (`sql_query`, `api_create_user`, ...)
-- **Framework Guidance** — How to structure folders, tests, data, and page objects on any project
-- **Standards** — Clean code rules, reflection checklists, anti-patterns
+Drop this into your agent and it gains senior-level QA automation capabilities.
 
 ## Installation
 
-### For Agents Supporting Agent Skills
-
-Point your agent to this repository or copy the `.agents/skills/` folder into your agent's skills directory.
-
-The main entry skill is:
-
-```
-.agents/skills/qa-framework/SKILL.md
-```
-
-### Tools
+1. Copy or reference this repository.
+2. Agent loads skills from `.agents/skills/`.
+3. Start with the main skill: `qa-framework`.
 
 ```bash
-cd tools
-pip install -r requirements.txt
+# Optional: install tool dependencies
+cd tools && pip install -r requirements.txt
 ```
 
-Agents can invoke tools via shell (see `tools/README.md`).
+## What the Agent Gets
 
-## How an Agent Should Use This
+| Component | Location | Purpose |
+|-----------|----------|---------|
+| Main skill | `.agents/skills/qa-framework` | Entry point, principles, structure, workflow |
+| Supporting skills | `.agents/skills/*` | POM, API+SQL, pyramid, security, etc. |
+| Tools | `tools/*.py` | Executable SQL and API tools |
+| Reference impl | `automation/` | Example Playwright project |
 
-1. Load the `qa-framework` skill when starting automation work.
-2. Follow the recommended project structure.
-3. Use related skills (`pom-framework`, `api-sql-testing`, `test-pyramid`, etc.) as needed.
-4. Call tools in `tools/` for SQL and API operations.
-5. Apply reflection checklists before finishing.
+## How to Use on a Project
 
-## Repository Structure
+1. Agent loads `qa-framework` skill.
+2. Follows the recommended folder structure.
+3. Uses related skills when needed.
+4. Calls tools in `tools/` for data setup and verification.
+5. Applies reflection checklist before finishing.
 
-```
-qa-skills/
-├── .agents/skills/          # All agent skills
-│   └── qa-framework/         # Main entry skill
-├── automation/              # Reference Playwright implementation
-├── tools/                   # Executable tools for agents
-└── README.md
-```
-
-## Core Skills
-
-| Skill | Purpose |
-|-------|---------|
-| `qa-framework` | Main framework skill (start here) |
-| `pom-framework` | Page Object Model |
-| `api-sql-testing` | API + SQL |
-| `test-pyramid` | Coverage strategy |
-| `daily-qa-tasks` | Senior workflow |
-| `injection-prevention` | Security |
-| `parameterized-queries` | Safe SQL |
-| `react` | Tool-using agent pattern |
-
-## Philosophy
+## Core Principles
 
 - API + SQL first
-- Thin UI layer
+- Thin UI automation
+- Page Object Model
 - Independent test data
 - No hard sleeps
-- Clean, maintainable structure
+- Parameterized queries only
 
-This is designed so an agent can drop into any project and immediately apply consistent, senior-level automation practices.
+## Skills List
+
+- `qa-framework` (start here)
+- `pom-framework`
+- `api-sql-testing`
+- `test-pyramid`
+- `daily-qa-tasks`
+- `injection-prevention`
+- `parameterized-queries`
+- `tool-stack`
+- `prompt-engineering`
+- `chain-of-thought`
+- `self-consistency`
+- `react`
+
+See individual skills for details.
