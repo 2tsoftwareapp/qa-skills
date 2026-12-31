@@ -1,40 +1,38 @@
 ---
 name: 90-day-roadmap
-description: Guide a Manual Tester through a practical 90-day plan to reach Senior Automation level in the Vietnam market. Use when planning learning, tracking progress, or prioritizing skills for salary growth.
+description: Follow a practical 90-day plan from Manual Tester to Senior Automation. Use when planning learning, tracking progress, or prioritizing skills for career growth.
 ---
 
-# 90-Day Roadmap Skill
+# 90-Day Roadmap
 
-Practical path from Manual QA to Senior Automation focused on Vietnam market ROI.
+A focused plan to move from manual testing to senior automation capability.
 
-## Phases
+## Phase 1 — Days 1–30: Foundation
+- Learn API testing in both tools and code.
+- Practice SQL joins and data verification.
+- Adopt a basic Git workflow (branch, commit, pull request).
 
-### Days 1–30: Foundation
-- Master API testing (Postman/Bruno + code)
-- Write SQL JOINs to verify data
-- Basic Git workflow
+## Phase 2 — Days 31–60: Automation
+- Automate 10–15 high-value regression flows.
+- Apply a clean page object model.
+- Create independent test data through API helpers.
 
-### Days 31–60: Automation
-- Automate 10–15 core regression flows
-- Apply clean POM
-- Independent test data via API
+## Phase 3 — Days 61–90: Senior level
+- Enable parallel execution and drive regression under 30 minutes.
+- Measure time saved each sprint.
+- Clean the repository so it can serve as a portfolio piece.
 
-### Days 61–90: Senior Level
-- Parallel execution (< 30 min regression)
-- Measure time saved
-- Polish portfolio repo
-
-## Priority Skills (order)
-1. API Testing
+## Priority order
+1. API testing
 2. SQL verification
-3. One solid language
-4. Maintainable POM
-5. Independent data
+3. One solid programming language
+4. Maintainable page objects
+5. Independent test data
 6. Fast debugging
-7. Risk & ROI thinking
+7. Risk and ROI thinking
 
 ## Daily cadence
-1. Spec & Risk
-2. API & SQL
-3. Script & POM
-4. Report & Review
+1. Spec and risk assessment
+2. API and SQL verification
+3. Script and page object work
+4. Report and review
