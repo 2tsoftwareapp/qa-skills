@@ -3,7 +3,7 @@ name: qa-test-api-database
 description: Test API behavior and verify the stored data in the database, and create or clean up test data. Use when asked to test an endpoint, check database records with SQL, verify backend business rules, or prepare test data. Always load this skill before answering such a request, even a short one.
 compatibility: The query script needs uv or Python with psycopg/pymysql; SQLite needs only Python.
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
 ---
 
 # qa-test-api-database
@@ -46,10 +46,10 @@ See [references/example.md](references/example.md).
 
 ## Querying the database
 
-Prefer a client the project already uses. Otherwise use `scripts/db_query.py` from this skill's folder (give its full path; your working directory is the tester's repository):
+Prefer a client the project already uses. Otherwise use the shared tool `<skill-dir>/../../tools/qa/db_query.py` (give its full path; your working directory is the tester's repository):
 
 ```bash
-uv run <skill-dir>/scripts/db_query.py --url-env DATABASE_URL --file qa/features/login/2-process/sql/verify-user.sql --params '["a@example.com"]'
+uv run <skill-dir>/../../tools/qa/db_query.py --url-env DATABASE_URL --file qa/features/login/2-process/sql/verify-user.sql --params '["a@example.com"]'
 ```
 
 - `--url-env` is the **name** of the variable holding the URL (`postgresql://`, `mysql://`, `sqlite:///path`). Never put the URL on the command line.

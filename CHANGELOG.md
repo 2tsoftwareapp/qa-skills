@@ -4,6 +4,17 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semanti
 
 One version covers the whole plugin: manifests, the 8 skills, their scripts, templates and references.
 
+## [2.3.0] - 2026-12-31
+
+### Changed
+- Shared programs moved to `tools/qa/`: `db_query.py`, `mask_evidence.py`, `masking.py`, `testcase_table.py`.
+  Skills and their scripts use them from there.
+- **Breaking for manual installs:** copy `tools/qa` next to `skills/`. A single copied skill folder is no longer enough.
+- `common/` now holds only the workspace rules.
+
+### Fixed
+- `docs/architecture.md` was missing from the repository (ignored by a global git ignore rule).
+
 ## [2.2.0] - 2026-12-31
 
 ### Added
@@ -49,6 +60,7 @@ One version covers the whole plugin: manifests, the 8 skills, their scripts, tem
 
 - First set of topic skills.
 
-[2.2.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.1.0...main
+[2.3.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.2.0...main
+[2.2.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/2tsoftwareapp/qa-skills/compare/95656ab...v2.0.0

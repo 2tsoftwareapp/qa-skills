@@ -1,4 +1,4 @@
-<!-- qa-skills example 2.2.0 -->
+<!-- qa-skills example 2.3.0 -->
 # Example
 
 Request: "Set up QA for this project"

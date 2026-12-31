@@ -9,7 +9,7 @@ import os
 import sys
 from urllib.parse import unquote, urlsplit
 
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 READ_WORDS = ("select", "with", "show", "explain", "describe")
 
 

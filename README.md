@@ -21,7 +21,7 @@ flowchart LR
   TC --> LEARN["qa-learn-automation"]
 ```
 
-Design: [docs/architecture.md](docs/architecture.md). Changes: [CHANGELOG.md](CHANGELOG.md), current version 2.2.0.
+Design: [docs/architecture.md](docs/architecture.md). Changes: [CHANGELOG.md](CHANGELOG.md), current version 2.3.0.
 
 ## Install
 
@@ -40,11 +40,11 @@ codex plugin add qa-skills@qa-skills
 agy plugin install https://github.com/2tsoftwareapp/qa-skills
 ```
 
-Manual fallback, from a clone of this repo:
+Manual fallback, from a clone of this repo (copy `tools/qa` too; the skills call it):
 
 ```bash
-mkdir -p ~/.agents/skills && cp -r skills/* ~/.agents/skills/   # Codex, Antigravity
-mkdir -p ~/.claude/skills && cp -r skills/* ~/.claude/skills/   # Claude Code
+mkdir -p ~/.agents/skills ~/.agents/tools && cp -r skills/* ~/.agents/skills/ && cp -r tools/qa ~/.agents/tools/   # Codex, Antigravity
+mkdir -p ~/.claude/skills ~/.claude/tools && cp -r skills/* ~/.claude/skills/ && cp -r tools/qa ~/.claude/tools/   # Claude Code
 ```
 
 ## Use

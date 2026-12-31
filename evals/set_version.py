@@ -18,6 +18,10 @@ def stamped():
             yield path
 
 
+def programs():
+    return sorted([*ROOT.glob("skills/*/scripts/*.py"), *ROOT.glob("tools/qa/*.py")])
+
+
 def header(path, version):
     text = f"qa-skills {path.stem} {version}"
     return f"-- {text}" if path.suffix == ".sql" else f"<!-- {text} -->"
@@ -38,7 +42,7 @@ def main():
         apply(ROOT / name, f'("version": ")({SEMVER})', rf"\g<1>{version}")
     for skill in ROOT.glob("skills/*/SKILL.md"):
         apply(skill, f'^(  version: ")({SEMVER})', rf"\g<1>{version}")
-    for script in ROOT.glob("skills/*/scripts/*.py"):
+    for script in programs():
         apply(script, f'^(VERSION = ")({SEMVER})', rf"\g<1>{version}")
     for path in stamped():
         lines = path.read_text(encoding="utf-8").split("\n")

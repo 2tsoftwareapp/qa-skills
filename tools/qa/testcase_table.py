@@ -1,3 +1,10 @@
+"""Read the test case tables of testcases.md. Shared by the test case and automation scripts."""
+import re
+from pathlib import Path
+
+VERSION = "2.3.0"
+
+
 def rows(path):
     """Test case rows of the Markdown tables, keyed by column header."""
     header = None

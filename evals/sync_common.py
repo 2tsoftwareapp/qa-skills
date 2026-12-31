@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Copy the shared parts of common/ into the skills, so that each skill stays self-contained.
+"""Copy the instructions of common/ into every SKILL.md, so that the agent reads them with the skill.
+Shared programs live in tools/qa/ and are not copied.
 
 Edit common/, then run: python3 evals/sync_common.py
 """
@@ -9,13 +10,6 @@ ROOT = Path(__file__).resolve().parent.parent
 # source in common/: (first text of the block, last text of the block or None for end of file, targets)
 BLOCKS = {
     "workspace-rules.md": ("## Workspace rules", None, sorted(ROOT.glob("skills/*/SKILL.md"))),
-    "masking.py": ("SECRET_KEY = ", "    return text\n", [
-        ROOT / "skills/qa-report-bug/scripts/mask_evidence.py",
-        ROOT / "skills/qa-test-api-database/scripts/api_check.py"]),
-    "testcase_table.py": ("def rows(path):", "yield dict(zip(header, cells + [\"\"] * len(header)))\n", [
-        ROOT / "skills/qa-write-test-cases/scripts/check_testcases.py",
-        ROOT / "skills/qa-write-test-cases/scripts/export_testcases.py",
-        ROOT / "skills/qa-learn-automation/scripts/scan_automation.py"]),
 }
 
 

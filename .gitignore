@@ -8,3 +8,5 @@ __pycache__/
 .DS_Store
 # Codex marketplace; overrides a global ".agents/" ignore
 !.agents/
+# overrides a global "docs/" ignore
+!docs/

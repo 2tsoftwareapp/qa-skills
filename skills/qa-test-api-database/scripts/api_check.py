@@ -14,39 +14,12 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-VERSION = "2.2.0"
-SECRET_KEY = r"(?:authorization|cookie|set-cookie|password|passwd|pwd|secret|token|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|session(?:[_-]?id)?)"
-def card(match):
-    """Mask only digit runs that pass the Luhn check, so that timestamps and IDs survive."""
-    digits = [int(c) for c in match.group(0) if c.isdigit()][::-1]
-    total = sum(digits[0::2]) + sum(sum(divmod(2 * d, 10)) for d in digits[1::2])
-    return "***" if total % 10 == 0 else match.group(0)
-
-
-PATTERNS = [
-    # JSON escaped inside a string, as in HAR request bodies: \"password\": \"x\"
-    (re.compile(r'(\\"[\w-]*%s\\"\s*:\s*)\\"(?:[^"\\]|\\[^"])*\\"' % SECRET_KEY, re.I), r'\1\\"***\\"'),
-    # JSON and HAR: "password": "x", and HAR {"name": "Authorization", "value": "x"}
-    (re.compile(r'("[\w-]*%s"\s*:\s*)"(?:[^"\\]|\\.)*"' % SECRET_KEY, re.I), r'\1"***"'),
-    (re.compile(r'("name"\s*:\s*"%s"\s*,\s*"value"\s*:\s*)"(?:[^"\\]|\\.)*"' % SECRET_KEY, re.I), r'\1"***"'),
-    # Headers and logs: Authorization: Bearer x, Cookie: a=1; b=2
-    (re.compile(r"^([ \t>]*(?:authorization|cookie|set-cookie|x-api-key)[ \t]*:[ \t]*).+$", re.I | re.M), r"\1***"),
-    (re.compile(r"\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}"), r"\1 ***"),
-    # key=value in URLs, forms and logs
-    (re.compile(r"(\b[\w-]*%s=)[^&\s\"';,]+" % SECRET_KEY, re.I), r"\1***"),
-    # user:password@host in connection strings
-    (re.compile(r"(\b[a-z][a-z0-9+.-]*://[^/\s:@]+:)[^@\s/]+@", re.I), r"\1***@"),
-    (re.compile(r"\beyJ[\w-]+\.[\w-]+\.[\w-]+"), "***"),
-    (re.compile(r"\b(\w)[\w.+-]*@([\w-]+\.[\w.-]+)"), r"\1***@\2"),
-    (re.compile(r"(?<![\w-])(?:\d[ -]?){13,19}(?![\w-])"), card),
-    (re.compile(r"(?<![\w+])(?:\+84|0)\d{9}(?!\w)"), "***"),
-]
-
-
-def mask(text):
-    for pattern, replacement in PATTERNS:
-        text = pattern.sub(replacement, text)
-    return text
+VERSION = "2.3.0"
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
+try:
+    from masking import mask
+except ImportError:
+    sys.exit("shared tools not found: install the tools/qa folder next to the skills folder")
 
 
 def expand(value, variables):

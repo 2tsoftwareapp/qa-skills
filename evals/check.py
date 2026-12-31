@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from set_version import header, stamped
+from set_version import header, programs, stamped
 from sync_common import synced
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,7 +43,7 @@ for path, text, expected in synced():
     if text != expected:
         errors.append(f"{path.relative_to(ROOT)}: differs from common/, run evals/sync_common.py")
 release = json.loads((ROOT / "plugin.json").read_text())["version"]
-for script in ROOT.glob("skills/*/scripts/*.py"):
+for script in programs():
     if f'\nVERSION = "{release}"\n' not in script.read_text(encoding="utf-8"):
         errors.append(f"{script.relative_to(ROOT)}: VERSION differs from plugin.json")
 for path in stamped():
@@ -51,6 +51,13 @@ for path in stamped():
         errors.append(f"{path.relative_to(ROOT)}: version header differs from plugin.json")
 if f"## [{release}] - " not in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"):
     errors.append(f"CHANGELOG.md has no entry for {release}")
+used = "".join(p.read_text(encoding="utf-8") for p in [*ROOT.glob("skills/*/SKILL.md"), *ROOT.glob("skills/*/scripts/*.py")])
+for name in re.findall(r"<skill-dir>/\.\./\.\./(tools/qa/\w+\.py)", used):
+    if not (ROOT / name).is_file():
+        errors.append(f"skill points to missing {name}")
+for tool in ROOT.glob("tools/qa/*.py"):
+    if tool.name not in used and f"import {tool.stem}" not in used and f"from {tool.stem} " not in used:
+        errors.append(f"tools/qa/{tool.name} is used by no skill")
 manifests = ["plugin.json", ".claude-plugin/plugin.json"]
 if len({json.loads((ROOT / m).read_text())["version"] for m in manifests}) != 1:
     errors.append("manifest versions differ")

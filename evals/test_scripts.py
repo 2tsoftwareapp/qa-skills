@@ -14,7 +14,8 @@ sys.dont_write_bytecode = True
 
 
 def run(skill, script, *args, cwd=None, env=None):
-    return subprocess.run([sys.executable, "-B", str(ROOT / "skills" / skill / "scripts" / script), *map(str, args)],
+    folder = ROOT / "skills" / skill / "scripts" if skill else ROOT / "tools" / "qa"
+    return subprocess.run([sys.executable, "-B", str(folder / script), *map(str, args)],
                           capture_output=True, text=True, encoding="utf-8", cwd=cwd, env={**os.environ, **(env or {})})
 
 
@@ -94,14 +95,14 @@ class TestScripts(unittest.TestCase):
                   'GET /x?access_token=zzz999&page=2\npostgres://u:hunter2@db/x\nmail huong@example.com 0912345678\n'
                   '{"name": "Cookie", "value": "sid=1234567"}\n')
         source = self.put("log.txt", secret)
-        self.assertEqual(run("qa-report-bug", "mask_evidence.py", source, "--out-dir", self.dir / "out").returncode, 0)
+        self.assertEqual(run(None, "mask_evidence.py", source, "--out-dir", self.dir / "out").returncode, 0)
         text = (self.dir / "out/log.txt").read_text(encoding="utf-8")
         for leaked in ("p@ss", "abcdefghijklmnop", "zzz999", "hunter2", "huong@", "0912345678", "1234567"):
             self.assertNotIn(leaked, text)
         self.assertIn("Hương", text)
         self.assertIn("page=2", text)
         self.assertEqual(source.read_text(encoding="utf-8"), secret)
-        self.assertNotEqual(run("qa-report-bug", "mask_evidence.py", source, "--out-dir", self.dir).returncode, 0)
+        self.assertNotEqual(run(None, "mask_evidence.py", source, "--out-dir", self.dir).returncode, 0)
 
     def test_test_data_boundaries(self):
         data = json.loads(run("qa-test-api-database", "make_test_data.py", "text", "--min", 8, "--max", 64).stdout)
@@ -176,9 +177,23 @@ class TestScripts(unittest.TestCase):
 
     def test_every_script_reports_the_release_version(self):
         release = json.loads((ROOT / "plugin.json").read_text())["version"]
-        for script in sorted(ROOT.glob("skills/*/scripts/*.py")):
-            result = run(script.parts[-3], script.name, "--version")
-            self.assertEqual(result.stdout.strip(), release, script.name)
+        for script in [*ROOT.glob("skills/*/scripts/*.py"), *ROOT.glob("tools/qa/*.py")]:
+            if "def main():" not in script.read_text(encoding="utf-8"):
+                continue
+            result = subprocess.run([sys.executable, "-B", str(script), "--version"], capture_output=True, text=True)
+            self.assertEqual(result.stdout.strip(), release, f"{script.name}: {result.stderr}")
+
+    def test_shared_tools_are_found_after_a_manual_copy(self):
+        import shutil
+        home = self.dir / ".agents"
+        shutil.copytree(ROOT / "skills", home / "skills")
+        source = self.put("c.md", CASES)
+        script = home / "skills/qa-write-test-cases/scripts/check_testcases.py"
+        missing = subprocess.run([sys.executable, "-B", str(script), str(source)], capture_output=True, text=True)
+        self.assertIn("shared tools not found", missing.stderr)
+        shutil.copytree(ROOT / "tools", home / "tools")
+        found = subprocess.run([sys.executable, "-B", str(script), str(source)], capture_output=True, text=True)
+        self.assertEqual(found.returncode, 0, found.stderr)
 
     def test_db_query_sqlite_reads_only(self):
         import sqlite3
@@ -188,10 +203,10 @@ class TestScripts(unittest.TestCase):
         db.commit()
         db.close()
         env = {"DB": "sqlite:///" + (self.dir / "a.db").as_posix()}
-        read = run("qa-test-api-database", "db_query.py", "select id from u where id=?", "--url-env", "DB", "--params", "[1]", env=env)
+        read = run(None, "db_query.py", "select id from u where id=?", "--url-env", "DB", "--params", "[1]", env=env)
         self.assertEqual(json.loads(read.stdout)["rows"], [{"id": 1}])
         for sql in ("delete from u", "select 1; delete from u", "with x as (select 1) delete from u"):
-            self.assertEqual(run("qa-test-api-database", "db_query.py", sql, "--url-env", "DB", env=env).returncode, 1, sql)
+            self.assertEqual(run(None, "db_query.py", sql, "--url-env", "DB", env=env).returncode, 1, sql)
 
 
 if __name__ == "__main__":

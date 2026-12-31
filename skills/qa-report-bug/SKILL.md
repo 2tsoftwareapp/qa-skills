@@ -2,7 +2,7 @@
 name: qa-report-bug
 description: Investigate a defect and write a reproducible bug report with evidence and severity. Use when something fails, behaves unexpectedly or differs from the spec, or when asked to write, improve or triage a bug report. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
 ---
 
 # qa-report-bug
@@ -32,7 +32,7 @@ Do not use for:
 2. Reproduce if you can, with the exact data.
 3. Narrow down with [references/investigation.md](references/investigation.md). Separate observed facts from suspected cause.
 4. Copy logs, responses or HAR files into evidence through the masker:
-   `python3 <skill-dir>/scripts/mask_evidence.py <files> --out-dir qa/features/<feature>/3-output/evidence/`
+   `python3 <skill-dir>/../../tools/qa/mask_evidence.py <files> --out-dir qa/features/<feature>/3-output/evidence/`
    Read the result; screenshots are not masked.
 5. Search `3-output/bugs/` for the same defect before creating a file.
 6. Propose severity and priority with [references/severity-priority.md](references/severity-priority.md).
