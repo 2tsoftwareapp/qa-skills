@@ -1,59 +1,76 @@
 # qa-skills
 
-**QA Automation Framework for AI Agents**
-
-Drop this into your agent and it gains senior-level QA automation capabilities.
+**QA Automation Plugin for AI Agents**  
+Standard `.agents` skills package based on senior-level automation practices.
 
 ## Installation
 
-1. Copy or reference this repository.
-2. Agent loads skills from `.agents/skills/`.
-3. Start with the main skill: `qa-framework`.
+Copy the skills into your agent's skills directory:
 
 ```bash
-# Optional: install tool dependencies
-cd tools && pip install -r requirements.txt
+# Project-level (recommended)
+mkdir -p .agents/skills
+cp -r qa-skills/.agents/skills/* .agents/skills/
+
+# Or personal/global (example for Codex)
+mkdir -p ~/.agents/skills
+cp -r qa-skills/.agents/skills/* ~/.agents/skills/
 ```
 
-## What the Agent Gets
+Main entry skill: **`qa-automation`**
 
-| Component | Location | Purpose |
-|-----------|----------|---------|
-| Main skill | `.agents/skills/qa-framework` | Entry point, principles, structure, workflow |
-| Supporting skills | `.agents/skills/*` | POM, API+SQL, pyramid, security, etc. |
-| Tools | `tools/*.py` | Executable SQL and API tools |
-| Reference impl | `automation/` | Example Playwright project |
+## What You Get
 
-## How to Use on a Project
+A complete set of skills that teach an agent how to:
 
-1. Agent loads `qa-framework` skill.
-2. Follows the recommended folder structure.
-3. Uses related skills when needed.
-4. Calls tools in `tools/` for data setup and verification.
-5. Applies reflection checklist before finishing.
+- Design a balanced test pyramid (API-heavy, thin UI)
+- Build clean Page Object Model frameworks
+- Write API + SQL verification with independent data
+- Organize project folders, tests, and data
+- Follow senior daily workflow and ownership boundaries
+- Avoid common anti-patterns (hard sleeps, shared data, UI bloat)
 
-## Core Principles
+## Skills Included
+
+| Skill                  | Purpose                                      |
+|------------------------|----------------------------------------------|
+| `qa-automation`        | Main framework (start here)                  |
+| `pom-framework`        | Page Object Model rules + examples           |
+| `api-sql-testing`      | API + SQL verification patterns              |
+| `test-pyramid`         | Coverage targets and decision matrix         |
+| `daily-qa-tasks`       | Upgrade six everyday tasks to senior level   |
+| `parameterized-queries`| Safe SQL query patterns                      |
+| `injection-prevention` | SQL & NoSQL injection defense                |
+| `tool-stack`           | Language and tool selection                  |
+| `90-day-roadmap`       | 90-day learning path                         |
+
+## Usage
+
+1. Install the skills as shown above.
+2. In any project, ask the agent to apply QA automation practices.
+3. The agent loads `qa-automation` (or a more specific skill) and follows the principles, structure, and checklists.
+
+## Structure
+
+```
+.agents/skills/
+├── qa-automation/          # Main skill
+├── pom-framework/
+├── api-sql-testing/
+├── test-pyramid/
+└── ...
+```
+
+Each skill follows the open Agent Skills specification (`SKILL.md` with required frontmatter).
+
+## Philosophy
 
 - API + SQL first
-- Thin UI automation
-- Page Object Model
+- Thin, stable UI layer
 - Independent test data
 - No hard sleeps
 - Parameterized queries only
+- Parallel-safe tests
+- Exploratory testing stays valued
 
-## Skills List
-
-- `qa-framework` (start here)
-- `pom-framework`
-- `api-sql-testing`
-- `test-pyramid`
-- `daily-qa-tasks`
-- `injection-prevention`
-- `parameterized-queries`
-- `tool-stack`
-- `prompt-engineering`
-- `chain-of-thought`
-- `self-consistency`
-- `react`
-
-See individual skills for details.
+Built from real senior automation practices. Drop it into any agent that supports `.agents/skills`.
