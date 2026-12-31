@@ -1,66 +1,75 @@
 # qa-skills
 
-QA Skills Framework: From Manual Tester to Senior Automation.
+**QA Automation Framework for AI Agents**
 
-Practical skills + automation framework + agent tools.
+Install this into your agent to get senior-level QA automation capabilities: skills, tools, architecture guidance, and best practices.
+
+## What You Get
+
+- **Skills** — Ready-to-use agent skills for POM, API+SQL, test pyramid, daily workflow, etc.
+- **Tools** — Executable Python tools (`sql_query`, `api_create_user`, ...)
+- **Framework Guidance** — How to structure folders, tests, data, and page objects on any project
+- **Standards** — Clean code rules, reflection checklists, anti-patterns
+
+## Installation
+
+### For Agents Supporting Agent Skills
+
+Point your agent to this repository or copy the `.agents/skills/` folder into your agent's skills directory.
+
+The main entry skill is:
+
+```
+.agents/skills/qa-framework/SKILL.md
+```
+
+### Tools
+
+```bash
+cd tools
+pip install -r requirements.txt
+```
+
+Agents can invoke tools via shell (see `tools/README.md`).
+
+## How an Agent Should Use This
+
+1. Load the `qa-framework` skill when starting automation work.
+2. Follow the recommended project structure.
+3. Use related skills (`pom-framework`, `api-sql-testing`, `test-pyramid`, etc.) as needed.
+4. Call tools in `tools/` for SQL and API operations.
+5. Apply reflection checklists before finishing.
 
 ## Repository Structure
 
 ```
 qa-skills/
-├── .agents/skills/     # Agent Skills (prompt + guidance)
-├── automation/         # Playwright framework (TypeScript)
-│   ├── pages/
-│   ├── api/
-│   ├── utils/
-│   ├── tests/
-│   └── playwright.config.ts
-├── tools/              # Executable agent tools (Python)
-│   ├── *.py
-│   └── requirements.txt
+├── .agents/skills/          # All agent skills
+│   └── qa-framework/         # Main entry skill
+├── automation/              # Reference Playwright implementation
+├── tools/                   # Executable tools for agents
 └── README.md
 ```
 
-## Agent Skills
-
-See `.agents/skills/` for detailed, agent-ready instructions.
+## Core Skills
 
 | Skill | Purpose |
 |-------|---------|
+| `qa-framework` | Main framework skill (start here) |
 | `pom-framework` | Page Object Model |
-| `api-sql-testing` | API + SQL verification |
-| `injection-prevention` | SQL / NoSQL injection prevention |
-| `parameterized-queries` | Safe query patterns |
-| `daily-qa-tasks` | Senior-level daily workflow |
-| `tool-stack` | Tool selection |
-| `test-pyramid` | Balanced test pyramid |
-| `90-day-roadmap` | 90-day plan |
-| `prompt-engineering` | Advanced prompting |
-| `chain-of-thought` | Chain of Thought |
-| `self-consistency` | Self-Consistency |
-| `react` | ReAct framework |
+| `api-sql-testing` | API + SQL |
+| `test-pyramid` | Coverage strategy |
+| `daily-qa-tasks` | Senior workflow |
+| `injection-prevention` | Security |
+| `parameterized-queries` | Safe SQL |
+| `react` | Tool-using agent pattern |
 
-## Automation Framework
+## Philosophy
 
-```bash
-cd automation
-npm install
-cp .env.example .env
-npx playwright test
-```
+- API + SQL first
+- Thin UI layer
+- Independent test data
+- No hard sleeps
+- Clean, maintainable structure
 
-## Agent Tools
-
-```bash
-cd tools
-pip install -r requirements.txt
-
-python sql_query.py "SELECT 1"
-python api_create_user.py '{"email":"a@b.com","password":"x"}'
-```
-
-## 90-Day Path
-
-- **1–30**: API + SQL + Git
-- **31–60**: Automate core flows with POM
-- **61–90**: Parallel regression < 30 min
+This is designed so an agent can drop into any project and immediately apply consistent, senior-level automation practices.
