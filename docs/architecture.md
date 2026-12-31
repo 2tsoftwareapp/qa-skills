@@ -37,6 +37,17 @@ flowchart LR
 
 `qa-setup-project` runs once per repository and writes the profile every other skill reads.
 
+## Memory
+
+| What is remembered | Where | Shared through git |
+|---|---|---|
+| Project setup | `qa/profile.md`, `qa/templates/` | yes |
+| Cases and their status | `2-process/` | yes |
+| Lessons: business rules, risk areas, recurring bugs, environment traps | `qa/shared/knowledge.md` | yes |
+| Bugs, reports, evidence | `3-output/` | no, may contain real data |
+
+Every skill reads `knowledge.md` after the profile and adds verified facts before finishing. It is one plain file, so the team reviews changes in the diff; no memory service is needed.
+
 ## Anatomy of a skill
 
 ```mermaid

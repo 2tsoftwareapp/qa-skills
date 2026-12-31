@@ -113,7 +113,9 @@ Open any project and ask your agent: "set up QA for this project" (`qa-setup-pro
 qa/
 ├── profile.md
 ├── templates/   # optional: your own version of a built-in template
-├── shared/{data,sql,reports}/
+├── shared/
+│   ├── knowledge.md    # committed: what the team learned, read and updated by every skill
+│   └── data/, sql/, reports/
 └── features/<feature>/
     ├── 1-input/     # spec, ticket, screenshots
     ├── 2-process/   # analysis.md, testcases.md, data/, sql/, sessions/

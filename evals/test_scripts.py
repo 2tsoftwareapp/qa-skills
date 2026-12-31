@@ -66,6 +66,10 @@ class TestScripts(unittest.TestCase):
         for _ in range(2):
             self.assertEqual(run("qa-setup-project", "init_workspace.py", "login", "--root", self.dir,
                                  "--qa-folder", "quality").returncode, 0)
+            knowledge = self.dir / "quality/shared/knowledge.md"
+            if _ == 0:
+                knowledge.write_text("kept", encoding="utf-8")
+        self.assertEqual(knowledge.read_text(encoding="utf-8"), "kept")
         rules = (self.dir / ".gitignore").read_text().splitlines()
         self.assertEqual(rules.count("quality/shared/reports/"), 1)
         self.assertTrue((self.dir / "quality/features/login/1-input").is_dir())

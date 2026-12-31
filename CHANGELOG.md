@@ -10,6 +10,7 @@ One version covers the whole plugin: manifests, the 8 skills, their scripts, tem
 
 ### ✨ Added
 - MIT license.
+- `qa/shared/knowledge.md`: committed lessons file, created by setup, read and updated by every skill.
 - `send_bug.py --attach`: files on the Redmine or Jira issue; text files are masked.
 - `read_document.py`: comments of Word files; `--images` saves their pictures.
 - `api_check.py`: form, multipart and text bodies; `contains`, `headers` and `xml` expectations.
