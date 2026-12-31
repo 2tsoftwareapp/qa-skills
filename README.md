@@ -17,6 +17,7 @@ Practical skills that matter: API + SQL + clean Page Object Model + fast regress
 | `test-pyramid` | Balanced pyramid instead of UI-heavy automation |
 | `90-day-roadmap` | Practical 90-day learning and execution plan |
 | `prompt-engineering` | Advanced prompt engineering techniques for agents |
+| `chain-of-thought` | Chain of Thought reasoning for multi-step problems |
 | `self-consistency` | Self-Consistency for more reliable reasoning |
 
 ## Architecture
