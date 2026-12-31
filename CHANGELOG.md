@@ -1,12 +1,14 @@
-# Changelog
+# 📝 Changelog
 
 Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semantic Versioning](https://semver.org).
 
+✨ Added · ♻️ Changed · 🐛 Fixed · 🗑️ Removed · ⚠️ Breaking
+
 One version covers the whole plugin: manifests, the 8 skills, their scripts, templates and references.
 
-## [2.5.0] - 2026-12-31
+## [2.5.0] - 2026-12-31 🚀
 
-### Added
+### ✨ Added
 - Import keeps unknown columns as extra columns; merged and two-level headers are read.
 - `export_testcases.py`: `--template` fills the team's own workbook; PDF output.
 - `read_document.py`: tables in PDF, OCR for scanned PDF (`--ocr`), `.xls`, `.doc` through LibreOffice.
@@ -15,58 +17,58 @@ One version covers the whole plugin: manifests, the 8 skills, their scripts, tem
 - `db_query.py`: MongoDB (find and aggregate).
 - Tests on Windows and Ubuntu in GitHub Actions.
 
-### Fixed
+### 🐛 Fixed
 - Masking now covers `password: value` lines in notes and bug reports.
 
-## [2.4.0] - 2026-12-31
+## [2.4.0] - 2026-12-31 🔄
 
-### Added
+### ✨ Added
 - `read_document.py`: txt, md, json, csv, tsv, xlsx with metadata, docx, pdf.
 - `import_testcases.py`: existing test case files to `testcases.md`.
 - `update_status.py`, `report_stats.py`, `trace_coverage.py`: results back into the cases, report numbers, coverage gaps.
 - `export_testcases.py`: also docx, tsv, json, md.
 - `db_query.py`: MariaDB, SQL Server, Oracle, and `--out` to save the rows.
 
-### Changed
+### ♻️ Changed
 - `update_status.py` also takes manual execution logs (`--log`) and `api_check.py` transcripts (`--api`).
 - A status such as `automated (fail 2026-12-31)` still counts as automated; report numbers count its result.
 - `db_query.py` refuses duplicate column names instead of dropping one.
 
-## [2.3.1] - 2026-12-31
+## [2.3.1] - 2026-12-31 🩹
 
-### Fixed
+### 🐛 Fixed
 - `api_check.py` no longer follows redirects: a 3xx is reported as the status, and `Authorization` is not sent on to another URL.
 - `check_testcases.py` reports a mistyped case ID (`TC_LOGIN_002`, `LOGIN-002`) instead of skipping the row.
 - A test case row with an unescaped `|` stops with a message; export no longer writes shifted columns.
 - Text under the tables of `qa-learn-automation/references/roadmap.md` no longer renders as a table row.
 - Unused imports.
 
-### Removed
+### 🗑️ Removed
 - `common/` and `evals/sync_common.py`. The workspace rules are edited in each `SKILL.md`; `evals/check.py` fails when they differ.
 
-## [2.3.0] - 2026-12-31
+## [2.3.0] - 2026-12-31 🧰
 
-### Changed
+### ♻️ Changed
 - Shared programs moved to `tools/qa/`: `db_query.py`, `mask_evidence.py`, `masking.py`, `testcase_table.py`.
   Skills and their scripts use them from there.
-- **Breaking for manual installs:** copy `tools/qa` next to `skills/`. A single copied skill folder is no longer enough.
+- ⚠️ **Breaking for manual installs:** copy `tools/qa` next to `skills/`. A single copied skill folder is no longer enough.
 - `common/` now holds only the workspace rules.
 
-### Fixed
+### 🐛 Fixed
 - `docs/architecture.md` was missing from the repository (ignored by a global git ignore rule).
 
-## [2.2.0] - 2026-12-31
+## [2.2.0] - 2026-12-31 🧹
 
-### Added
+### ✨ Added
 - `common/`: one source for the workspace rules, the masking code and the test case table parser.
 - `evals/sync_common.py` copies them into the skills; `evals/check.py` fails when a copy differs.
 
-### Removed
+### 🗑️ Removed
 - Playwright starter of `qa-automate-ui-tests`. The skill now uses `npm init playwright@latest`.
 
-## [2.1.0] - 2026-12-31
+## [2.1.0] - 2026-12-31 🧩
 
-### Added
+### ✨ Added
 - Scripts: `detect_project.py`, `init_workspace.py` (setup); `check_testcases.py`, `export_testcases.py` (test cases);
   `api_check.py`, `make_test_data.py` (API and database); `check_ui_tests.py` (UI); `summarize_results.py` (run and report);
   `mask_evidence.py` (bug report); `scan_automation.py` (learning). All accept `--version`.
@@ -76,22 +78,22 @@ One version covers the whole plugin: manifests, the 8 skills, their scripts, tem
   priority, investigation, failure triage, test commands by stack, and one login example per skill.
 - `docs/architecture.md`, this changelog, `evals/test_scripts.py`, `evals/set_version.py`.
 
-### Changed
+### ♻️ Changed
 - All 8 skills: numbered workflows name their script, template and reference.
 - Workspace rules: read the template before writing; confirm the target app before the first write request;
   keep helper scripts and raw results in `3-output/evidence/`.
 - Setup also ignores `qa/shared/reports/`.
 
-## [2.0.0] - 2026-12-31
+## [2.0.0] - 2026-12-31 🎉
 
-### Added
+### ✨ Added
 - Plugin manifests for Claude Code, Codex and Antigravity.
 - 8 skills named after daily QA tasks: `qa-setup-project`, `qa-write-test-cases`, `qa-test-api-database`,
   `qa-automate-ui-tests`, `qa-explore-app`, `qa-run-and-report-tests`, `qa-report-bug`, `qa-learn-automation`.
 - `qa/` workspace in the user's project: input, process, output per feature.
 - `db_query.py` read-only query for PostgreSQL, MySQL and SQLite; Playwright starter.
 
-### Removed
+### 🗑️ Removed
 - Topic skills (`qa-automation`, `qa-framework`, `pom-framework`, `api-sql-testing`, `test-pyramid`, `tool-stack`,
   `daily-qa-tasks`, `90-day-roadmap`, `parameterized-queries`, `injection-prevention`, `chain-of-thought`, `react`,
   `self-consistency`, `prompt-engineering`), their scripts, `automation/` and the old `docs/`.
