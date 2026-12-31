@@ -2,49 +2,65 @@
 
 QA Skills Framework: From Manual Tester to Senior Automation.
 
-Practical skills that matter: API + SQL + clean Page Object Model + fast regression.
+Practical skills + automation framework + agent tools.
 
-## Agent Skills (`.agents/skills/`)
+## Repository Structure
+
+```
+qa-skills/
+├── .agents/skills/     # Agent Skills (prompt + guidance)
+├── automation/         # Playwright framework (TypeScript)
+│   ├── pages/
+│   ├── api/
+│   ├── utils/
+│   ├── tests/
+│   └── playwright.config.ts
+├── tools/              # Executable agent tools (Python)
+│   ├── *.py
+│   └── requirements.txt
+└── README.md
+```
+
+## Agent Skills
+
+See `.agents/skills/` for detailed, agent-ready instructions.
 
 | Skill | Purpose |
 |-------|---------|
-| `pom-framework` | Clean Page Object Model architecture and templates |
-| `api-sql-testing` | API + SQL verification and independent data |
-| `injection-prevention` | SQL and NoSQL injection prevention for code and tests |
-| `parameterized-queries` | Safe parameterized query patterns across languages |
-| `daily-qa-tasks` | Upgrade the six everyday tasks to senior level |
-| `tool-stack` | Language and tool selection guidance |
-| `test-pyramid` | Balanced pyramid instead of UI-heavy automation |
-| `90-day-roadmap` | Practical 90-day learning and execution plan |
-| `prompt-engineering` | Advanced prompt engineering techniques for agents |
-| `chain-of-thought` | Chain of Thought reasoning for multi-step problems |
-| `self-consistency` | Self-Consistency for more reliable reasoning |
-| `react` | ReAct (Reason + Act) framework for tool-using agents |
+| `pom-framework` | Page Object Model |
+| `api-sql-testing` | API + SQL verification |
+| `injection-prevention` | SQL / NoSQL injection prevention |
+| `parameterized-queries` | Safe query patterns |
+| `daily-qa-tasks` | Senior-level daily workflow |
+| `tool-stack` | Tool selection |
+| `test-pyramid` | Balanced test pyramid |
+| `90-day-roadmap` | 90-day plan |
+| `prompt-engineering` | Advanced prompting |
+| `chain-of-thought` | Chain of Thought |
+| `self-consistency` | Self-Consistency |
+| `react` | ReAct framework |
 
-## Architecture
-
-```
-pages/     → Page Object Model
-api/       → API helpers (create & cleanup data)
-utils/     → SQL, config, helpers
-tests/     → Clean test cases
-data/      → Test data
-```
-
-## Quick Start
+## Automation Framework
 
 ```bash
-git clone https://github.com/2tsoftwareapp/qa-skills.git
-cd qa-skills
+cd automation
 npm install
 cp .env.example .env
 npx playwright test
 ```
 
+## Agent Tools
+
+```bash
+cd tools
+pip install -r requirements.txt
+
+python sql_query.py "SELECT 1"
+python api_create_user.py '{"email":"a@b.com","password":"x"}'
+```
+
 ## 90-Day Path
 
 - **1–30**: API + SQL + Git
-- **31–60**: Automate 10–15 core flows with POM
-- **61–90**: Parallel < 30 min, measure ROI, polish for portfolio
-
-See `.agents/skills/` for detailed, agent-ready instructions.
+- **31–60**: Automate core flows with POM
+- **61–90**: Parallel regression < 30 min
