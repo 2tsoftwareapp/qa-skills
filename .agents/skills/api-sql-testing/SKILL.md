@@ -1,41 +1,40 @@
 ---
 name: api-sql-testing
-description: Design and write API tests combined with SQL data verification. Use when testing backend logic, validating database state, creating independent test data, or checking business rules without UI.
+description: Design API tests combined with SQL verification. Use when testing backend logic, validating database state, creating independent test data, or covering business rules without the UI.
 ---
 
-# API + SQL Testing Skill
+# API + SQL Testing
 
-Test business logic at the API and database layer before or alongside UI tests.
+Verify business logic and data at the API and database layers. This is usually faster and more stable than UI tests for the same checks.
 
 ## When to use
-- Validating backend logic early
+- Validating backend rules early
 - Creating and cleaning test data
-- Verifying data consistency (API vs DB)
-- Banking / Fintech projects that require data accuracy
+- Confirming that API responses match actual database state
+- Covering error codes and edge cases efficiently
 
-## Approach
-1. Call API to perform action or create data.
-2. Query SQL to confirm the result in the database.
-3. Assert both response and DB state.
-4. Clean up via API or SQL.
+## Standard flow
+1. Call the API to perform an action or create data.
+2. Query the database to confirm the expected state.
+3. Assert both the API response and the database result.
+4. Clean up via API (preferred) or SQL.
 
-## Example flow
+## Example
 ```typescript
-// 1. Create via API
 const user = await userApi.createUser({ email, password });
 
-// 2. Verify in DB
 const rows = await sql.query(
-  'SELECT * FROM users WHERE email = $1', [user.email]
+  'SELECT status FROM users WHERE email = $1',
+  [user.email]
 );
 expect(rows[0].status).toBe('active');
 
-// 3. Cleanup
 await userApi.deleteUser(user.id);
 ```
 
 ## Best practices
-- Prefer API for data setup/teardown (faster, cleaner).
-- Use parameterized queries to avoid SQL injection.
-- Keep SQL helpers reusable.
-- Cover error codes and edge cases at API level.
+- Prefer API helpers for setup and teardown.
+- Always use parameterized queries.
+- Keep SQL helpers reusable across tests.
+- Cover both success and error paths at the API level.
+- Make data independent so tests can run in parallel.
