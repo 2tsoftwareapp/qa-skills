@@ -6,10 +6,10 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from set_version import header, stamped
+from sync_common import synced
 
 ROOT = Path(__file__).resolve().parent.parent
 errors = []
-blocks = set()
 skills = sorted(p.parent for p in ROOT.glob("skills/*/SKILL.md"))
 for d in skills:
     text = (d / "SKILL.md").read_text(encoding="utf-8")
@@ -28,7 +28,6 @@ for d in skills:
         errors.append(f"{d.name}: SKILL.md over 500 lines")
     if not re.fullmatch(r"(?!-)(?!.*--)[a-z0-9-]{1,64}(?<!-)", d.name):
         errors.append(f"{d.name}: invalid skill name")
-    blocks.add(text.partition("## Workspace rules")[2])
     version = re.search(r'^  version: "(.+)"$', text, re.M)
     if not version or version.group(1) != json.loads((ROOT / "plugin.json").read_text())["version"]:
         errors.append(f"{d.name}: metadata.version differs from plugin.json")
@@ -40,12 +39,9 @@ for d in skills:
             target = (md.parent / link).resolve()
             if not target.exists() or not target.is_relative_to(d):
                 errors.append(f"{md.relative_to(ROOT)}: bad link {link}")
-if len(blocks) != 1 or "" in blocks:
-    errors.append("workspace rules block differs between skills")
-masks = {(ROOT / p).read_text(encoding="utf-8").partition("SECRET_KEY = ")[2].partition("return text\n")[0]
-         for p in ("skills/qa-report-bug/scripts/mask_evidence.py", "skills/qa-test-api-database/scripts/api_check.py")}
-if len(masks) != 1 or "" in masks:
-    errors.append("masking code differs between the two scripts")
+for path, text, expected in synced():
+    if text != expected:
+        errors.append(f"{path.relative_to(ROOT)}: differs from common/, run evals/sync_common.py")
 release = json.loads((ROOT / "plugin.json").read_text())["version"]
 for script in ROOT.glob("skills/*/scripts/*.py"):
     if f'\nVERSION = "{release}"\n' not in script.read_text(encoding="utf-8"):

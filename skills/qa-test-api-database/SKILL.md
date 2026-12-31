@@ -3,7 +3,7 @@ name: qa-test-api-database
 description: Test API behavior and verify the stored data in the database, and create or clean up test data. Use when asked to test an endpoint, check database records with SQL, verify backend business rules, or prepare test data. Always load this skill before answering such a request, even a short one.
 compatibility: The query script needs uv or Python with psycopg/pymysql; SQLite needs only Python.
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # qa-test-api-database

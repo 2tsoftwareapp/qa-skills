@@ -4,6 +4,15 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semanti
 
 One version covers the whole plugin: manifests, the 8 skills, their scripts, templates and references.
 
+## [2.2.0] - 2026-12-31
+
+### Added
+- `common/`: one source for the workspace rules, the masking code and the test case table parser.
+- `evals/sync_common.py` copies them into the skills; `evals/check.py` fails when a copy differs.
+
+### Removed
+- Playwright starter of `qa-automate-ui-tests`. The skill now uses `npm init playwright@latest`.
+
 ## [2.1.0] - 2026-12-31
 
 ### Added
@@ -40,5 +49,6 @@ One version covers the whole plugin: manifests, the 8 skills, their scripts, tem
 
 - First set of topic skills.
 
-[2.1.0]: https://github.com/2tsoftwareapp/qa-skills/compare/03070b6...main
-[2.0.0]: https://github.com/2tsoftwareapp/qa-skills/compare/95656ab...03070b6
+[2.2.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.1.0...main
+[2.1.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.0.0...v2.1.0
+[2.0.0]: https://github.com/2tsoftwareapp/qa-skills/compare/95656ab...v2.0.0

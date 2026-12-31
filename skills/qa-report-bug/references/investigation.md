@@ -1,4 +1,4 @@
-<!-- qa-skills investigation 2.1.0 -->
+<!-- qa-skills investigation 2.2.0 -->
 # Finding where it fails
 
 1. Browser network tab: was the request sent, with what body, what status came back?

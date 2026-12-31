@@ -1,4 +1,4 @@
--- qa-skills cleanup 2.1.0
+-- qa-skills cleanup 2.2.0
 -- Cleanup for <case IDs>. Run by the tester on a test database, never by the agent.
 BEGIN;
 -- Look first: SELECT COUNT(*) FROM <table> WHERE <key of rows this run created> = :key;

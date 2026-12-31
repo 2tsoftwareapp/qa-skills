@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 SECRET_KEY = r"(?:authorization|cookie|set-cookie|password|passwd|pwd|secret|token|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|session(?:[_-]?id)?)"
 def card(match):
     """Mask only digit runs that pass the Luhn check, so that timestamps and IDs survive."""

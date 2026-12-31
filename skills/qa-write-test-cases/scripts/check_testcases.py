@@ -6,7 +6,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 ALLOWED = {"Priority": {"high", "medium", "low"}, "Layer": {"manual", "api", "ui"}}
 STATUS = re.compile(r"(new|pass|fail|automated|retired|not run|blocked: Q\d+|blocked: .+)( \(.*\))?$")
 VAGUE = re.compile(r"\b(works?( correctly| well| properly)?|as expected|successfully)\.?$", re.I)

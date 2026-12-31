@@ -1,4 +1,4 @@
-<!-- qa-skills profile 2.1.0 -->
+<!-- qa-skills profile 2.2.0 -->
 # QA profile
 
 - Language of QA documents:

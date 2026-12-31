@@ -21,7 +21,7 @@ flowchart LR
   TC --> LEARN["qa-learn-automation"]
 ```
 
-Design: [docs/architecture.md](docs/architecture.md). Changes: [CHANGELOG.md](CHANGELOG.md), current version 2.1.0.
+Design: [docs/architecture.md](docs/architecture.md). Changes: [CHANGELOG.md](CHANGELOG.md), current version 2.2.0.
 
 ## Install
 
@@ -60,7 +60,7 @@ Open any project and ask your agent: "set up QA for this project" (`qa-setup-pro
 | Prepare test data | `qa-test-api-database` | test-data.md | `2-process/data/` |
 | Check data with SQL | `qa-test-api-database` | setup.sql, verify.sql, cleanup.sql | `2-process/sql/` |
 | Test an API | `qa-test-api-database` | api-check.json | `3-output/evidence/` |
-| Automate a case | `qa-automate-ui-tests` | playwright-starter/ | repository test folder |
+| Automate a case | `qa-automate-ui-tests` | none | repository test folder |
 | Explore | `qa-explore-app` | session.md | `2-process/sessions/` |
 | Run cases by hand | `qa-run-and-report-tests` | execution-log.md | `3-output/reports/` |
 | Daily report | `qa-run-and-report-tests` | report.md | `3-output/reports/` |
@@ -85,6 +85,7 @@ qa/
 ## Develop
 
 ```bash
+python3 evals/sync_common.py     # after editing common/
 python3 evals/check.py
 python3 -m unittest discover -s evals -p 'test_*.py'
 python3 evals/set_version.py <x.y.z>   # new release, then update CHANGELOG.md

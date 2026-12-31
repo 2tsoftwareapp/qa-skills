@@ -1,4 +1,4 @@
-<!-- qa-skills report 2.1.0 -->
+<!-- qa-skills report 2.2.0 -->
 # Daily QA report <yyyy-mm-dd>
 
 ## Summary

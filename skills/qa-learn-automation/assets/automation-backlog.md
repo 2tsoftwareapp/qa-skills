@@ -1,4 +1,4 @@
-<!-- qa-skills automation-backlog 2.1.0 -->
+<!-- qa-skills automation-backlog 2.2.0 -->
 # Automation backlog
 
 | Priority | Case or task | Layer | Runs per month | Minutes by hand | Effort to automate | Blocker | Status |

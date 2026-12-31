@@ -2,7 +2,7 @@
 name: qa-automate-ui-tests
 description: Turn selected test cases into automated UI (end-to-end) tests in the project's own framework, using page objects. Use when asked to automate a test case, write or fix Playwright, Cypress, Selenium or Appium tests, create page objects, or start an automation project. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # qa-automate-ui-tests
@@ -31,7 +31,7 @@ Do not use for:
 
 1. Read the cases marked `ui`. Without cases, use `qa-write-test-cases` first or confirm the flow.
 2. Use the framework, folders, naming and helpers the repository has. Read one existing test before writing.
-3. No UI framework yet: propose one that fits the team's language and ask before adding it. For TypeScript copy `assets/playwright-starter` to a new folder such as `e2e/`, then `npm install` and `npx playwright install chromium`.
+3. No UI framework yet: propose one that fits the team's language and ask before adding it. For TypeScript: `npm init playwright@latest e2e -- --quiet`, then set `baseURL` from an environment variable in the config and add `.env` to the ignore file.
 4. Read selectors from the source or the running page, never guess. Follow [references/locators-and-waits.md](references/locators-and-waits.md).
 5. Page objects hold locators and actions, tests hold assertions: [references/page-objects.md](references/page-objects.md).
 6. Put the case ID in the test name. Create data through the API, clean it up.
