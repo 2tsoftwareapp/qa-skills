@@ -21,7 +21,7 @@ flowchart LR
   TC --> LEARN["qa-learn-automation"]
 ```
 
-Design: [docs/architecture.md](docs/architecture.md). Changes: [CHANGELOG.md](CHANGELOG.md), current version 2.4.0.
+Design: [docs/architecture.md](docs/architecture.md). Changes: [CHANGELOG.md](CHANGELOG.md), current version 2.5.0.
 
 ## Install
 
@@ -72,9 +72,9 @@ Open any project and ask your agent: "set up QA for this project" (`qa-setup-pro
 
 ## Files and databases
 
-Read: txt, md, json, csv, tsv, xlsx (with comments, merged and hidden cells, formulas), docx, pdf (text only). Write: xlsx, docx, csv, tsv, json, md.
+Read: txt, md, json, csv, tsv, xlsx and xls (comments, merged and hidden cells), docx, doc (needs LibreOffice), pdf (tables, OCR). Write: xlsx (also into your own template), docx, pdf, csv, tsv, json, md. Also browser HAR files, and bugs to Redmine or Jira.
 
-Query (read-only): PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle.
+Query (read-only): PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle, MongoDB.
 
 Test case loop: import your Excel sheet → check → run → results written back by case ID → report numbers → export.
 
@@ -94,7 +94,7 @@ qa/
 
 ```bash
 python3 evals/check.py
-uv run --no-project --with openpyxl --with python-docx --with pypdf python -m unittest discover -s evals -p 'test_*.py'
+uv run --no-project --with openpyxl --with python-docx --with pdfplumber --with xlrd --with fpdf2 --with xlwt python -m unittest discover -s evals -p 'test_*.py'
 python3 evals/set_version.py <x.y.z>   # new release, then update CHANGELOG.md
 ```
 

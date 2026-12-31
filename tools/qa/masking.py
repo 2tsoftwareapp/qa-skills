@@ -1,7 +1,7 @@
-"""Mask secrets and personal data in text. Shared by mask_evidence.py and api_check.py."""
+"""Mask secrets and personal data in text. Shared by the evidence, API, HAR and bug scripts."""
 import re
 
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 
 SECRET_KEY = r"(?:authorization|cookie|set-cookie|password|passwd|pwd|secret|token|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|session(?:[_-]?id)?)"
 
@@ -22,6 +22,9 @@ PATTERNS = [
     # Headers and logs: Authorization: Bearer x, Cookie: a=1; b=2
     (re.compile(r"^([ \t>]*(?:authorization|cookie|set-cookie|x-api-key)[ \t]*:[ \t]*).+$", re.I | re.M), r"\1***"),
     (re.compile(r"\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}"), r"\1 ***"),
+    # "password: x" in notes and bug reports. The value needs a digit or symbol, so "password: required" stays.
+    (re.compile(r"(\b(?:password|passwd|pwd|secret|token|api[_-]?key|mật khẩu)[ \t]*:[ \t]*)"
+                r"(?=[^\s\"',;]*[\d!@#$%^&+=])(?!\*\*\*)[^\s\"',;]{4,}", re.I), r"\1***"),
     # key=value in URLs, forms and logs
     (re.compile(r"(\b[\w-]*%s=)[^&\s\"';,]+" % SECRET_KEY, re.I), r"\1***"),
     # user:password@host in connection strings

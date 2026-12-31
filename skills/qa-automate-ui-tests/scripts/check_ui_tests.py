@@ -5,7 +5,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 TEST_FILE = re.compile(r"(^test_.*\.py$|_test\.py$|\.(spec|test|cy)\.[jt]sx?$|Tests?\.(java|kt|cs)$)")
 CODE = {".py", ".js", ".ts", ".jsx", ".tsx", ".java", ".kt", ".cs"}
 EVERYWHERE = [

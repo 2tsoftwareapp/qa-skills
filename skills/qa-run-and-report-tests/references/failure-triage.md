@@ -1,4 +1,4 @@
-<!-- qa-skills failure-triage 2.4.0 -->
+<!-- qa-skills failure-triage 2.5.0 -->
 # Failure triage
 
 | Class | Signs | Action |

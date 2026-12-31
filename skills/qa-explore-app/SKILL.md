@@ -2,7 +2,7 @@
 name: qa-explore-app
 description: Run exploratory testing with a short charter and keep session notes of what was tried and found. Use when asked to explore a feature or app, find bugs without scripted cases, plan a test session, or smoke-check something new. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.4.0"
+  version: "2.5.0"
 ---
 
 # qa-explore-app

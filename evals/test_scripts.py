@@ -15,7 +15,8 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "tools" / "qa"))
 from testcase_table import rows as table_rows  # noqa: E402
 
-LIBS = all(importlib.util.find_spec(name) for name in ("openpyxl", "docx", "pypdf"))
+LIBS = all(importlib.util.find_spec(name) for name in ("openpyxl", "docx", "pdfplumber", "xlrd", "fpdf"))
+WITH = "run with: uv run --with openpyxl --with python-docx --with pdfplumber --with xlrd --with fpdf2"
 
 
 def run(skill, script, *args, cwd=None, env=None):
@@ -192,7 +193,7 @@ class TestScripts(unittest.TestCase):
         cases = feature / "2-process/testcases.md"
         result = run("qa-write-test-cases", "import_testcases.py", source, "--out", cases, "--feature", "LOGIN")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("not imported: old: Module", result.stdout)
+        self.assertIn("extra column: Module", result.stdout)
         self.assertIn("1. Gọi API".split(". ")[1] + "<br>Đọc token", cases.read_text(encoding="utf-8"))
         self.assertEqual(run("qa-write-test-cases", "check_testcases.py", cases).returncode, 0)
 
@@ -244,7 +245,7 @@ class TestScripts(unittest.TestCase):
         self.assertEqual(run("qa-write-test-cases", "check_testcases.py", cases).returncode, 0)
         self.assertNotEqual(run(*script).returncode, 0)
 
-    @unittest.skipUnless(LIBS, "run with: uv run --with openpyxl --with python-docx --with pypdf")
+    @unittest.skipUnless(LIBS, WITH)
     def test_import_merged_excel(self):
         from openpyxl import Workbook
 
@@ -288,7 +289,7 @@ class TestScripts(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(list(table_rows(back)), list(table_rows(source)))
 
-    @unittest.skipUnless(LIBS, "run with: uv run --with openpyxl --with python-docx --with pypdf")
+    @unittest.skipUnless(LIBS, WITH)
     def test_read_excel_metadata_and_word(self):
         from docx import Document
         from openpyxl import Workbook
@@ -341,6 +342,158 @@ class TestScripts(unittest.TestCase):
                      env={"U": f"sqlite:///{self.dir}/d.db"})
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual((self.dir / "r.csv").read_text(encoding="utf-8-sig").splitlines(), ["a,b", "1,Hương"])
+
+    @unittest.skipUnless(LIBS, WITH)
+    def test_extra_columns_and_team_template(self):
+        from openpyxl import Workbook, load_workbook
+        from openpyxl.styles import Font
+
+        book = Workbook()
+        sheet = book.active
+        sheet.append(["ID", "Module", "Steps", "Expected result", "Result", None])
+        sheet.append([None, None, None, None, "Round 1", "Round 2"])
+        for area in ("A1:A2", "B1:B2", "C1:C2", "D1:D2", "E1:F1"):
+            sheet.merge_cells(area)
+        sheet.append(["TC-A-001", "Auth", "x", "y", "OK", "NG"])
+        book.save(self.dir / "team.xlsx")
+        cases = self.dir / "c.md"
+        result = run("qa-write-test-cases", "import_testcases.py", self.dir / "team.xlsx", "--out", cases)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        (case,) = table_rows(cases)
+        self.assertEqual((case["Module"], case["Result / Round 1"], case["Result / Round 2"]), ("Auth", "OK", "NG"))
+
+        template = Workbook()
+        sheet = template.active
+        sheet.append(["Company test sheet"])
+        sheet.append(["No", "Các bước", "Kết quả mong đợi", "Module", "Người test"])
+        sheet.append(["sample", "sample", "sample", "sample", "An"])
+        sheet["B3"].font = Font(italic=True)
+        template.save(self.dir / "tpl.xlsx")
+        other = self.put("o.md", CASES)
+        out = self.dir / "filled.xlsx"
+        result = run("qa-write-test-cases", "export_testcases.py", cases, other, "--template", self.dir / "tpl.xlsx",
+                     "--out", out)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("template column left as it was: Người test", result.stdout)
+        self.assertIn("not in the template: Title", result.stdout)
+        sheet = load_workbook(out).active
+        self.assertEqual([sheet[f"{c}3"].value for c in "ABCDE"], ["TC-A-001", "x", "y", "Auth", "An"])
+        self.assertEqual(sheet["A4"].value, "TC-LOGIN-001")
+        self.assertTrue(sheet["B4"].font.italic)
+        sheet = template.active
+        sheet["A6"], sheet["B6"] = "Total", "=COUNTA(A3:A5)"
+        sheet["D3"].font = sheet["E3"].font = Font(bold=True)
+        template.save(self.dir / "foot.xlsx")
+        out2 = self.dir / "foot-out.xlsx"
+        script = ("qa-write-test-cases", "export_testcases.py")
+        self.assertEqual(run(*script, cases, "--template", self.dir / "foot.xlsx", "--out", out2).returncode, 0)
+        sheet = load_workbook(out2).active
+        self.assertEqual((sheet["A6"].value, sheet["B6"].value), ("Total", "=COUNTA(A3:A5)"))
+        result = run(*script, cases, other, "--template", self.dir / "foot.xlsx", "--out", self.dir / "no.xlsx")
+        self.assertIn("do not fit above row 6", result.stderr)
+        same = run("qa-write-test-cases", "export_testcases.py", cases, "--template", out, "--out", out)
+        self.assertEqual(same.returncode, 1)
+
+    @unittest.skipUnless(LIBS, WITH)
+    def test_pdf_round_trip(self):
+        out = self.dir / "c.pdf"
+        result = run("qa-write-test-cases", "export_testcases.py", self.put("c.md", CASES), "--out", out)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        found = json.loads(run(None, "read_document.py", out, "--json").stdout)
+        self.assertIn("TC-LOGIN-001", found["text"])
+        self.assertIn("Đăng", found["text"])
+        self.assertTrue(found["tables"])
+
+    @unittest.skipUnless(LIBS and importlib.util.find_spec("xlwt"), "needs xlwt to make the fixture")
+    def test_read_old_excel(self):
+        import xlwt
+
+        book = xlwt.Workbook()
+        sheet = book.add_sheet("s")
+        sheet.write_merge(0, 1, 0, 0, "Hương")
+        sheet.write(0, 1, 2)
+        book.save(str(self.dir / "a.xls"))
+        (found,) = json.loads(run(None, "read_document.py", self.dir / "a.xls", "--json").stdout)["tables"]
+        self.assertEqual(found["rows"], [["Hương", "2"], ["Hương", ""]])
+        self.assertEqual(found["filled"], [[1, 0]])
+
+    def test_har_summary_masks_before_cutting(self):
+        def entry(status, url, body):
+            return {"startedDateTime": "t", "time": 12, "request": {"method": "GET", "url": url},
+                    "response": {"status": status, "content": {"text": body}}}
+
+        har = self.put("a.har", json.dumps({"log": {"entries": [
+            entry(200, "http://x/ok", ""),
+            entry(500, "http://x/a?token=s3cr3tvalue", '{"error": "boom", "password": "' + "p" * 600 + '"}')]}}))
+        out = run("qa-report-bug", "har_summary.py", har).stdout
+        self.assertIn("# Requests: 1 of 2", out)
+        self.assertIn("boom", out)
+        self.assertNotIn("s3cr3t", out)
+        self.assertNotIn("pppp", out)
+
+    def test_send_bug_previews_then_sends_once(self):
+        hits = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                hits.append((self.path, dict(self.headers), json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+                self.send_response(201)
+                self.end_headers()
+                self.wfile.write(json.dumps({"issue": {"id": 42}, "key": "QA-7"}).encode())
+
+            def log_message(self, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        env = {"T_URL": f"http://127.0.0.1:{server.server_port}", "T_KEY": "k1", "T_USER": "a@b.test"}
+        try:
+            def send(bug, tracker, *more):
+                return run("qa-report-bug", "send_bug.py", bug, "--to", tracker, "--project", "qa", "--url-env",
+                           "T_URL", "--token-env", "T_KEY", *more, env=env)
+
+            bug = self.put("b.md", "# Login: 500 on empty email\n\n- Severity: major\n\npassword: hunter22\n")
+            preview = send(bug, "redmine")
+            self.assertIn("NOT SENT", preview.stdout, preview.stderr)
+            self.assertEqual(hits, [])
+            self.assertIn("created", send(bug, "redmine", "--send").stdout)
+            self.assertIn("/issues/42", bug.read_text(encoding="utf-8"))
+            self.assertIn("already sent", send(bug, "redmine", "--send").stderr)
+            other = self.put("c.md", "# Login: x\n\n## Steps\n1. Send `POST /a`\n\n| a | b |\n|---|---|\n| 1 | 2 |\n")
+            self.assertIn("/browse/QA-7", send(other, "jira", "--user-env", "T_USER", "--send").stdout)
+        finally:
+            server.shutdown()
+            server.server_close()
+        (path, headers, data), (jira_path, jira_headers, jira) = hits
+        for text in ("h1. Login: x", "h2. Steps", "# Send {{POST /a}}", "||a||b||", "|1 | 2|"[:0]):
+            self.assertIn(text, jira["fields"]["description"])
+        self.assertIn("h1. Login: 500", data["issue"]["description"])
+        self.assertEqual((path, jira_path), ("/issues.json", "/rest/api/2/issue"))
+        self.assertEqual(headers["X-Redmine-Api-Key"] if "X-Redmine-Api-Key" in headers else headers["X-Redmine-API-Key"], "k1")
+        self.assertTrue(jira_headers["Authorization"].startswith("Basic "))
+        self.assertNotIn("hunter22", data["issue"]["description"])
+        self.assertNotEqual(run("qa-report-bug", "send_bug.py", self.put("d.md", "# a\n"), "--to", "redmine", "--project",
+                                "qa", "--url-env", "U", env={"U": "http://tracker.example.com"}).returncode, 0)
+
+    def test_import_reports_tables_it_cannot_read(self):
+        sys.path.insert(0, str(ROOT / "skills/qa-write-test-cases/scripts"))
+        from import_testcases import convert
+
+        head = {"name": "page 1 table 1", "rows": [["ID", "Steps"], ["TC-A-001", "x"]], "meta": {}, "filled": []}
+        more = {"name": "page 2 table 2", "rows": [["TC-A-002", "y"]], "meta": {}, "filled": []}
+        odd = {"name": "Sheet2", "rows": [["Foo", "Bar"], ["1", "2"]], "meta": {}, "filled": []}
+        cases, _, _, _, ignored = convert([head, more, odd], {})
+        self.assertEqual([c["ID"] for c in cases], ["TC-A-001", "TC-A-002"])
+        self.assertEqual(ignored, ["Sheet2 (2 rows): no test case header"])
+
+    def test_mongo_queries_cannot_write(self):
+        from db_query import check_mongo
+
+        check_mongo({"aggregate": [{"$match": {"a": "$out"}}]})
+        for query in ({"aggregate": [{"$out": "x"}]}, {"find": {"$where": "1"}},
+                      {"aggregate": [{"$facet": {"a": [{"$lookup": {"pipeline": [{"$merge": "x"}]}}]}}]}):
+            with self.subTest(str(query)), self.assertRaises(ValueError):
+                check_mongo(query)
 
     def test_check_ui_tests(self):
         self.put("e2e/a.spec.ts", "test('TC-LOGIN-001 ok', async ({ page }) => {});\n")

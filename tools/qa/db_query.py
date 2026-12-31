@@ -1,11 +1,11 @@
 # /// script
 # requires-python = ">=3.9"
-# dependencies = ["psycopg[binary]>=3.1", "pymysql>=1.1", "openpyxl>=3.1", "python-docx>=1.1"]
+# dependencies = ["psycopg[binary]>=3.1", "pymysql[rsa]>=1.1", "openpyxl>=3.1", "python-docx>=1.1", "fpdf2>=2.7"]
 # ///
 """Run one read-only query and print the rows as JSON, or save them as csv, tsv, json, md, xlsx or docx.
 
 PostgreSQL, MySQL, MariaDB and SQLite run with "uv run". SQL Server and Oracle need their driver:
-"uv run --with pymssql" or "uv run --with oracledb".
+"uv run --with pymssql" or "uv run --with oracledb". MongoDB: "uv run --with pymongo", with a JSON query.
 """
 import argparse
 import json
@@ -16,7 +16,7 @@ from urllib.parse import unquote, urlsplit
 
 from write_table import write
 
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 READ_WORDS = ("select", "with", "show", "explain", "describe")
 
 
@@ -57,6 +57,48 @@ def driver(name):
 def login(url):
     u = urlsplit(url)
     return u.hostname, u.port, unquote(u.username or ""), unquote(u.password or ""), u.path.lstrip("/")
+
+
+FORBIDDEN_MONGO = {"$out", "$merge", "$where", "$function", "$accumulator"}
+
+
+def check_mongo(node):
+    """These operators write data or run code on the server, at any depth."""
+    if isinstance(node, dict):
+        bad = FORBIDDEN_MONGO & set(node)
+        if bad:
+            raise ValueError(f"{sorted(bad)[0]} is not allowed: read queries only")
+        node = list(node.values())
+    if isinstance(node, list):
+        for item in node:
+            check_mongo(item)
+
+
+def mongo(url, text, limit):
+    """{"collection": name, "find": filter, "projection", "sort"} or {"collection": name, "aggregate": [stages]}."""
+    # json_util turns {"$oid": "..."} and {"$date": "..."} into the types MongoDB stores.
+    driver("pymongo")
+    from bson import json_util
+
+    query = json_util.loads(text)
+    extra = set(query) - {"collection", "find", "projection", "sort", "aggregate"}
+    if extra or not query.get("collection") or ("find" in query) == ("aggregate" in query):
+        raise ValueError("give collection and either find or aggregate")
+    check_mongo(query)
+    client = driver("pymongo").MongoClient(url, serverSelectionTimeoutMS=10000)
+    try:
+        collection = client.get_default_database()[query["collection"]]
+        if "aggregate" in query:
+            cursor = collection.aggregate([*query["aggregate"], {"$limit": limit + 1}])
+        else:
+            cursor = collection.find(query["find"], query.get("projection"), limit=limit + 1,
+                                     sort=list(query["sort"].items()) if query.get("sort") else None)
+        documents = list(cursor)
+    finally:
+        client.close()
+    names = list(dict.fromkeys(k for d in documents for k in d))
+    rows = [{n: d.get(n) for n in names} for d in documents[:limit]]
+    return {"columns": names, "rows": rows, "truncated": len(documents) > limit}
 
 
 def run(url, sql, params, limit):
@@ -148,12 +190,15 @@ def main():
                 sql = f.read()
         else:
             sql = a.sql
-        if first_word(sql) not in READ_WORDS:
-            raise ValueError("only read queries are allowed: " + ", ".join(READ_WORDS))
         url = os.environ.get(a.url_env)
         if not url:
             raise ValueError("environment variable %s is not set" % a.url_env)
-        result = run(url, sql, json.loads(a.params), a.limit)
+        if url.startswith(("mongodb:", "mongodb+srv:")):
+            result = mongo(url, sql, a.limit)
+        elif first_word(sql) not in READ_WORDS:
+            raise ValueError("only read queries are allowed: " + ", ".join(READ_WORDS))
+        else:
+            result = run(url, sql, json.loads(a.params), a.limit)
         if a.out:
             header = result["columns"]
             write(a.out, header, [[r[h] for h in header] for r in result["rows"]], "Query result")

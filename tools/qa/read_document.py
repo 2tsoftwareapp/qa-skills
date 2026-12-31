@@ -1,8 +1,8 @@
 # /// script
 # requires-python = ">=3.9"
-# dependencies = ["openpyxl>=3.1", "python-docx>=1.1", "pypdf>=4"]
+# dependencies = ["openpyxl>=3.1", "python-docx>=1.1", "pdfplumber>=0.11", "xlrd>=2"]
 # ///
-"""Read txt, md, json, csv, tsv, xlsx, docx or pdf and print the text and tables as Markdown or JSON.
+"""Read txt, md, json, csv, tsv, xlsx, xls, docx, doc or pdf and print the text and tables as Markdown or JSON.
 
 Excel files also report sheets, hidden rows and columns, merged cells, comments, links, lists and formulas.
 """
@@ -11,10 +11,13 @@ import csv
 import io
 import json
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 
 
 class ReadError(Exception):
@@ -146,30 +149,103 @@ def read_docx(path):
     return "\n\n".join(text), tables
 
 
-def read_pdf(path):
-    from pypdf import PdfReader
+def read_pdf(path, ocr=None):
+    if ocr:
+        return ocr_pdf(path, ocr), []
+    import pdfplumber
 
-    pages = [(p.extract_text() or "").strip() for p in PdfReader(str(path)).pages]
+    pages, tables = [], []
+    with pdfplumber.open(str(path)) as pdf:
+        for number, page in enumerate(pdf.pages, 1):
+            pages.append((page.extract_text() or "").strip())
+            for rows in page.extract_tables():
+                tables.append(table(f"page {number} table {len(tables) + 1}", [[cell_text(c) for c in r] for r in rows]))
     if not any(pages):
-        raise ReadError(f"{path}: no text in this PDF (scanned images); run OCR or ask for the source file")
-    return "\n\n".join(f"## Page {i}\n\n{t}" for i, t in enumerate(pages, 1)), []
+        raise ReadError(f"{path}: no text in this PDF (scanned images); use --ocr eng or --ocr vie+eng")
+    return "\n\n".join(f"## Page {i}\n\n{t}" for i, t in enumerate(pages, 1)), tables
 
 
-def read(path, sheet=None, encoding=None):
+def command(*args):
+    if not shutil.which(args[0]):
+        raise ReadError(f"{args[0]} is not installed")
+    done = subprocess.run(list(map(str, args)), capture_output=True, check=False)
+    if done.returncode:
+        raise ReadError(f"{args[0]} failed: {done.stderr.decode(errors='replace').strip()[-300:]}")
+    return done.stdout.decode("utf-8", errors="replace")
+
+
+def ocr_pdf(path, languages):
+    installed = command("tesseract", "--list-langs").split()
+    missing = [x for x in languages.split("+") if x not in installed]
+    if missing:
+        raise ReadError(f"tesseract has no language data for: {', '.join(missing)}")
+    with tempfile.TemporaryDirectory() as folder:
+        command("pdftoppm", "-r", "300", "-png", path.resolve(), Path(folder) / "page")
+        pages = sorted(Path(folder).glob("page*.png"))
+        texts = [command("tesseract", p, "stdout", "-l", languages).strip() for p in pages]
+    note = "OCR text: check it by hand against the document."
+    return "\n\n".join([note, *(f"## Page {i}\n\n{t}" for i, t in enumerate(texts, 1))])
+
+
+def read_xls(path, only=None):
+    import xlrd
+
+    book = xlrd.open_workbook(str(path), formatting_info=True)
+    if only and only not in book.sheet_names():
+        raise ReadError(f"no sheet '{only}'; sheets: {', '.join(book.sheet_names())}")
+
+    def value(cell):
+        if cell.ctype == xlrd.XL_CELL_DATE:
+            return xlrd.xldate_as_datetime(cell.value, book.datemode).isoformat(sep=" ")
+        if cell.ctype == xlrd.XL_CELL_BOOLEAN:
+            return str(bool(cell.value))
+        return cell_text(cell.value)
+
+    tables = []
+    for sheet in book.sheets():
+        if only and sheet.name != only:
+            continue
+        grid = [[value(c) for c in sheet.row(r)] for r in range(sheet.nrows)]
+        filled = []
+        for top, bottom, left, right in sheet.merged_cells:
+            for r in range(top, bottom):
+                for c in range(left, right):
+                    if (r, c) != (top, left):
+                        grid[r][c] = grid[top][left]
+                        filled.append([r, c])
+        tables.append(table(sheet.name, grid, filled, state="hidden" if sheet.visibility else None,
+                            comments={xlrd.cellname(*k): n.text for k, n in sheet.cell_note_map.items()}))
+    return "", tables
+
+
+def read_doc(path):
+    office = shutil.which("soffice") or shutil.which("libreoffice")
+    if not office:
+        raise ReadError(f"{path}: .doc needs LibreOffice; install it or save the file as docx")
+    with tempfile.TemporaryDirectory() as folder:
+        command(office, "--headless", "--convert-to", "docx", "--outdir", folder, path.resolve())
+        return read_docx(Path(folder) / f"{path.stem}.docx")
+
+
+def read(path, sheet=None, encoding=None, ocr=None):
     """{"format", "text", "tables": [{"name", "rows", "meta"}]} of one file."""
     path = Path(path)
     kind = path.suffix.lower().lstrip(".")
-    if kind in ("doc", "xls", "ppt"):
-        raise ReadError(f"{path}: old Office format, save it as docx or xlsx first")
+    if kind == "ppt":
+        raise ReadError(f"{path}: PowerPoint is not supported")
     if not path.is_file():
         raise ReadError(f"{path}: no such file")
     try:
         if kind in ("xlsx", "xlsm"):
             text, tables = read_xlsx(path, sheet)
+        elif kind == "xls":
+            text, tables = read_xls(path, sheet)
+        elif kind == "doc":
+            text, tables = read_doc(path)
         elif kind == "docx":
             text, tables = read_docx(path)
         elif kind == "pdf":
-            text, tables = read_pdf(path)
+            text, tables = read_pdf(path, ocr)
         else:
             content = decode(path, encoding)
             if "\x00" in content:
@@ -215,9 +291,10 @@ def main():
     ap.add_argument("--json", action="store_true", help="print JSON instead of Markdown")
     ap.add_argument("--sheet", help="only this Excel sheet")
     ap.add_argument("--encoding")
+    ap.add_argument("--ocr", metavar="LANG", help="read a scanned PDF with tesseract, for example vie+eng")
     a = ap.parse_args()
     try:
-        result = read(a.file, a.sheet, a.encoding)
+        result = read(a.file, a.sheet, a.encoding, a.ocr)
     except (ReadError, OSError) as e:
         sys.exit(str(e))
     print(json.dumps(result, ensure_ascii=False, indent=2) if a.json else to_markdown(result))

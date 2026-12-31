@@ -32,6 +32,22 @@
     "skill": "qa-learn-automation"
   },
   {
+    "prompt": "Đưa file test case Excel cũ của team vào dự án này",
+    "skill": "qa-write-test-cases"
+  },
+  {
+    "prompt": "Xuất test case ra đúng mẫu Excel của khách hàng",
+    "skill": "qa-write-test-cases"
+  },
+  {
+    "prompt": "Đây là file HAR, xem request nào lỗi khi bấm thanh toán",
+    "skill": "qa-report-bug"
+  },
+  {
+    "prompt": "Tạo ticket Redmine cho bug vừa viết",
+    "skill": "qa-report-bug"
+  },
+  {
     "prompt": "What is the capital of France?",
     "skill": null
   },

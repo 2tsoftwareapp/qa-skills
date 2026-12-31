@@ -1,4 +1,4 @@
-<!-- qa-skills example 2.4.0 -->
+<!-- qa-skills example 2.5.0 -->
 # Example session
 
 Charter: Explore login with unusual passwords and repeated submits to find wrong lock counting. 30 min.

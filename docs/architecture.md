@@ -88,6 +88,9 @@ flowchart TB
 | update_status.py | run/report | JUnit results into the Status column |
 | report_stats.py | run/report | counts for daily and release reports |
 | trace_coverage.py | run/report | rules without case, automated cases without test |
+| har_summary.py | report bug | failed and slow requests of a HAR file |
+| send_bug.py | report bug | Redmine or Jira issue, preview unless --send |
+| http_safe.py | shared (tools/qa) | HTTP without redirects |
 | read_document.py | shared (tools/qa) | any supported file to Markdown or JSON |
 | write_table.py | shared (tools/qa) | one table to any output format |
 | make_test_data.py | API/DB | boundary and unique values |
@@ -122,12 +125,13 @@ flowchart LR
 | csv, tsv | yes | yes | |
 | xlsx, xlsm | yes | xlsx | reads sheets, hidden and merged cells, comments, links, lists, formulas |
 | docx | yes | docx | paragraphs, headings and tables; no comments or images |
-| pdf | text only | no | no tables, no OCR |
-| doc, xls | no | no | save as docx or xlsx first |
+| pdf | text and tables | pdf | scanned pages need `--ocr`; written PDF needs a system font (`QA_PDF_FONT`) |
+| xls | yes | no | merged cells and comments |
+| doc | through LibreOffice | no | without LibreOffice: save as docx |
 
 ## Databases
 
-PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle. The table with URL and driver is in `qa-test-api-database`. PostgreSQL, MySQL, MariaDB and Oracle queries run in a read-only session; SQL Server has none, so there a keyword check and a read-only account protect the data.
+PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle, MongoDB (find and aggregate only; a read-only account protects the data). The table with URL and driver is in `qa-test-api-database`. PostgreSQL, MySQL, MariaDB and Oracle queries run in a read-only session; SQL Server has none, so there a keyword check and a read-only account protect the data.
 
 ## Decisions
 
@@ -147,5 +151,5 @@ PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle. The table with URL and d
 ## Limits
 - Masking is pattern based and does not process images.
 - `api_check.py` handles JSON over HTTP.
-- No MongoDB or other non-SQL databases, no HAR summary, no PDF output.
-- MySQL and Windows are not tested.
+- MongoDB, MySQL, MariaDB and SQL Server connections are not tested against a server (to test later).
+- `send_bug.py` is tested against a fake server only; it does not attach files.

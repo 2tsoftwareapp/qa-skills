@@ -4,6 +4,20 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semanti
 
 One version covers the whole plugin: manifests, the 8 skills, their scripts, templates and references.
 
+## [2.5.0] - 2026-12-31
+
+### Added
+- Import keeps unknown columns as extra columns; merged and two-level headers are read.
+- `export_testcases.py`: `--template` fills the team's own workbook; PDF output.
+- `read_document.py`: tables in PDF, OCR for scanned PDF (`--ocr`), `.xls`, `.doc` through LibreOffice.
+- `har_summary.py`: failed and slow requests of a browser HAR file.
+- `send_bug.py`: create a Redmine or Jira issue; previews unless `--send`.
+- `db_query.py`: MongoDB (find and aggregate).
+- Tests on Windows and Ubuntu in GitHub Actions.
+
+### Fixed
+- Masking now covers `password: value` lines in notes and bug reports.
+
 ## [2.4.0] - 2026-12-31
 
 ### Added

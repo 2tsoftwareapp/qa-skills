@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.9"
-# dependencies = ["openpyxl>=3.1", "python-docx>=1.1"]
+# dependencies = ["openpyxl>=3.1", "python-docx>=1.1", "fpdf2>=2.7"]
 # ///
 """Count cases, results of one day and bugs, for daily and release reports. Prints JSON or writes a table."""
 import argparse
@@ -14,7 +14,7 @@ from pathlib import Path
 
 from update_status import log_results
 
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 try:
     from testcase_table import rows

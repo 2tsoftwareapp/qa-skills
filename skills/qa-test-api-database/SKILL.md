@@ -1,9 +1,9 @@
 ---
 name: qa-test-api-database
-description: Test API behavior and verify the stored data in the database, and create or clean up test data. Use when asked to test an endpoint, check database records with SQL, verify backend business rules, or prepare test data. Always load this skill before answering such a request, even a short one.
+description: Test API behavior and verify the stored data in the database, and create or clean up test data. Use when asked to test an endpoint, check records in SQL databases or MongoDB, verify backend business rules, or prepare test data. Always load this skill before answering such a request, even a short one.
 compatibility: The query script needs uv or Python with the database driver; SQLite needs only Python.
 metadata:
-  version: "2.4.0"
+  version: "2.5.0"
 ---
 
 # qa-test-api-database
@@ -63,6 +63,9 @@ uv run <skill-dir>/../../tools/qa/db_query.py --url-env DATABASE_URL --file qa/f
 | SQLite | `sqlite:///path` | `uv run` or `python3` | `?` |
 | SQL Server | `mssql://user:pass@host:1433/db` | `uv run --with pymssql` | `%s` |
 | Oracle | `oracle://user:pass@host:1521/service` | `uv run --with oracledb` | `:1`, `:2` |
+| MongoDB | `mongodb://user:pass@host:27017/db` | `uv run --with pymongo` | none |
+
+MongoDB takes JSON instead of SQL: `{"collection": "users", "find": {"email": "a@example.com"}}` or `{"collection": "users", "aggregate": [...]}`; `$out`, `$merge`, `$where`, `$function` are refused.
 
 SQL Server has no read-only transaction: the account must be read-only.
 - Only single read statements are accepted. Ask for a read-only database account; the script check is a second layer, not the real protection.

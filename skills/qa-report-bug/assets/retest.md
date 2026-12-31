@@ -1,4 +1,4 @@
-<!-- qa-skills retest 2.4.0 -->
+<!-- qa-skills retest 2.5.0 -->
 # Retest: <bug file or ID>
 
 - Fixed build and environment:

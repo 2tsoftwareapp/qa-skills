@@ -1,8 +1,8 @@
 ---
 name: qa-report-bug
-description: Investigate a defect and write a reproducible bug report with evidence and severity. Use when something fails, behaves unexpectedly or differs from the spec, or when asked to write, improve or triage a bug report. Always load this skill before answering such a request, even a short one.
+description: Investigate a defect and write a reproducible bug report with evidence and severity, and create the Redmine or Jira issue on request. Use when something fails, behaves unexpectedly or differs from the spec, or when asked to write, improve or triage a bug report, read a browser HAR file, or send a bug to the tracker. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.4.0"
+  version: "2.5.0"
 ---
 
 # qa-report-bug
@@ -37,7 +37,11 @@ Do not use for:
 5. Search `3-output/bugs/` for the same defect before creating a file.
 6. Propose severity and priority with [references/severity-priority.md](references/severity-priority.md).
 7. Write `3-output/bugs/<yyyy-mm-dd>-<short-title>.md` from [assets/bug-report.md](assets/bug-report.md). One report per cause.
-8. Do not send it to a tracker or chat unless the tester asks.
+   The tester has a HAR file from the browser: list its failed requests instead of reading it whole:
+   `python3 <skill-dir>/scripts/har_summary.py <file.har> --out <evidence>/requests.md` (`--slow 2000`, `--all`).
+8. Do not send it to a tracker or chat unless the tester asks. Asked to create the Redmine or Jira issue, preview first:
+   `python3 <skill-dir>/scripts/send_bug.py <bug.md> --to redmine --project <id> --url-env TRACKER_URL --token-env TRACKER_TOKEN`
+   (`--to jira`; Jira Cloud also `--user-env TRACKER_USER`; Redmine that renders Markdown: `--format markdown`). Show the preview, and add `--send` only after the tester confirms it. It refuses a report that was already sent. Attach evidence files by hand.
 9. Retest after a fix: repeat the steps plus neighboring values and record `3-output/bugs/<bug>-retest.md` from [assets/retest.md](assets/retest.md).
 
 See [references/example.md](references/example.md).

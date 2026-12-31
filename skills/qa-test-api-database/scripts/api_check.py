@@ -14,9 +14,10 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 try:
+    from http_safe import OPENER
     from masking import mask
 except ImportError:
     sys.exit("shared tools not found: install the tools/qa folder next to the skills folder")
@@ -45,16 +46,6 @@ def field(body, dotted):
     for part in dotted.split("."):
         body = body[int(part)] if isinstance(body, list) else body[part]
     return body
-
-
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    """Report 3xx as the response: following it hides the status and resends Authorization to the new host."""
-
-    def redirect_request(self, *args):
-        return None
-
-
-OPENER = urllib.request.build_opener(NoRedirect)
 
 
 def send(base, request, timeout):

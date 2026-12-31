@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.9"
-# dependencies = ["openpyxl>=3.1", "python-docx>=1.1", "pypdf>=4"]
+# dependencies = ["openpyxl>=3.1", "python-docx>=1.1", "pdfplumber>=0.11", "xlrd>=2"]
 # ///
 """Turn a test case table (xlsx, csv, tsv, json, md, docx) into testcases.md."""
 import argparse
@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 try:
     from read_document import ReadError, read
@@ -54,20 +54,40 @@ def clean(field, value):
     return value
 
 
-def find_header(t, known):
-    """First and last row of the header (merged headers take several rows) and the field of each column."""
-    def fields_of(row):
-        return [known.get(normal(c)) for c in row]
+MULTI = ("Preconditions and data", "Steps", "Expected result")
 
-    for start, row in enumerate(t["rows"][:20]):
-        fields = fields_of(row)
-        if not ({"Steps", "Expected result"} & set(fields) and len(set(fields) - {None}) >= 2):
+
+def find_header(t, known):
+    """(first row, first body row, field of each column, name of each column) of the header, or None.
+
+    A header can take several rows: cells merged downwards, or a group title over sub columns.
+    """
+    rows, filled = t["rows"], {tuple(x) for x in t.get("filled", [])}
+
+    def alias(cell):
+        return known.get(normal(cell))
+
+    def merged_down(number):
+        return any((number, c) in filled and cell and cell == rows[number - 1][c] for c, cell in enumerate(rows[number]))
+
+    for start, row in enumerate(rows[:20]):
+        fields = {alias(c) for c in row} - {None}
+        if not ({"Steps", "Expected result"} & fields and len(fields) >= 2):
             continue
         end = start + 1
-        while end < len(t["rows"]) and any(t["rows"][end]) and all(f for f, c in zip(fields_of(t["rows"][end]), t["rows"][end]) if c):
-            fields = [f or g for f, g in zip(fields, fields_of(t["rows"][end]))]
+        while end < len(rows) and any(rows[end]) and (merged_down(end) or all(alias(c) for c in rows[end] if c)):
             end += 1
-        return start, end, fields
+        parts = [list(dict.fromkeys(" ".join(rows[r][c].split()) for r in range(start, end) if rows[r][c].strip()))
+                 for c in range(len(row))]
+        fields = []
+        for column in parts:
+            field = alias(column[-1]) if column else None
+            if not field and len(column) > 1:
+                parent = alias(column[0])
+                if parent in MULTI or sum(p[:1] == column[:1] for p in parts) == 1:
+                    field = parent
+            fields.append(field)
+        return start, end, fields, [" / ".join(p) for p in parts]
     return None
 
 
@@ -95,20 +115,42 @@ def append(case, field, value, repeat):
         case[field] = f"{old}<br>{value}" if old else value
 
 
+def extra_names(header, fields):
+    """Column number -> name of the columns that have no field; they are kept as extra columns."""
+    names, used = {}, {normal(f) for f in FIELDS}
+    for column, (name, field) in enumerate(zip(header, fields)):
+        if field or not name:
+            continue
+        unique, n = name, 2
+        while normal(unique) in used:
+            unique, n = f"{name} ({n})", n + 1
+        used.add(normal(unique))
+        names[column] = unique
+    return names
+
+
 def convert(tables, mapping, feature=None):
-    """Cases of every table that has a test case header, the unused columns, the ID changes and skipped rows."""
+    """Cases of every table that has a test case header, the extra columns, the ID changes and skipped rows."""
     known = {alias: field for field, aliases in ALIASES.items() for alias in aliases}
     known.update(mapping)
-    cases, unused, skipped = [], [], []
+    cases, extras, skipped, ignored, previous = [], [], [], [], None
     for t in tables:
         found = find_header(t, known)
-        if not found:
+        if found:
+            _, end, fields, header = found
+            for field in ("ID", "Priority", "Layer", "Status"):
+                one_column(field, fields, header, t["rows"][end:])
+            extra = extra_names(header, fields)
+            previous = (len(header), fields, extra) if t["name"].startswith("page ") else None
+        elif previous and t["name"].startswith("page ") and t["rows"] and len(t["rows"][0]) == previous[0]:
+            # A PDF table that continues on the next page without repeating its header.
+            end, (_, fields, extra) = 0, previous
+        else:
+            previous = None
+            if any(any(row) for row in t["rows"]):
+                ignored.append(f"{t['name']} ({len(t['rows'])} rows): no test case header")
             continue
-        start, end, fields = found
-        header = t["rows"][end - 1]
-        for field in ("ID", "Priority", "Layer", "Status"):
-            one_column(field, fields, header, t["rows"][end:])
-        unused += [f"{t['name']}: {c}" for c, f in zip(header, fields) if c.strip() and not f]
+        extras += [name for name in extra.values() if name not in extras]
         filled = {tuple(x) for x in t.get("filled", [])}
         current = None
         for number, row in enumerate(t["rows"][end:], end):
@@ -117,7 +159,8 @@ def convert(tables, mapping, feature=None):
                 skipped.append(f"{t['name']} row {number + 1}: {row[0].strip()}")
                 continue
             values, own = {}, {}
-            for column, (field, raw) in enumerate(zip(fields, row)):
+            for column, raw in enumerate(row):
+                field = fields[column] or extra.get(column)
                 value = field and clean(field, raw)
                 if not value:
                     continue
@@ -128,9 +171,10 @@ def convert(tables, mapping, feature=None):
                 continue
             if current and values.get("ID", "") in ("", current["ID"]) and values.get("Title", "") in ("", current.get("Title", "")):
                 # One case written over several rows or merged cells. Repeated steps are real.
-                append(current, "Preconditions and data", own.get("Preconditions and data"), repeat=False)
                 append(current, "Steps", own.get("Steps"), repeat=True)
                 append(current, "Expected result", own.get("Expected result"), repeat=True)
+                for name in ("Preconditions and data", *extra.values()):
+                    append(current, name, own.get(name), repeat=False)
                 continue
             current = {"ID": "", **values}
             cases.append(current)
@@ -150,7 +194,7 @@ def convert(tables, mapping, feature=None):
         if case["ID"]:
             renamed.append((case["ID"], f"TC-{feature}-{number:03}"))
         case["ID"] = f"TC-{feature}-{number:03}"
-    return cases, unused, renamed, skipped
+    return cases, extras, renamed, skipped, ignored
 
 
 def excel_notes(tables):
@@ -165,9 +209,13 @@ def excel_notes(tables):
     return notes
 
 
-def markdown(cases, title):
-    lines = [f"# {title} test cases", "", "| " + " | ".join(FIELDS) + " |", "|" + "---|" * len(FIELDS)]
-    lines += ["| " + " | ".join(c.get(f, "").replace("|", "\\|") for f in FIELDS) + " |" for c in cases]
+def markdown(cases, title, extras=()):
+    def line(values):
+        return "| " + " | ".join(v.replace("|", "\\|") for v in values) + " |"
+
+    fields = [*FIELDS, *extras]
+    lines = [f"# {title} test cases", "", line(fields), "|" + "---|" * len(fields)]
+    lines += [line(c.get(f, "") for f in fields) for c in cases]
     return "\n".join(lines) + "\n"
 
 
@@ -193,15 +241,15 @@ def main():
         if Path(a.out).exists():
             raise ValueError(f"{a.out} exists; import into a new file and merge by hand")
         tables = read(a.source, a.sheet, a.encoding)["tables"]
-        cases, unused, renamed, skipped = convert(tables, mapping, a.feature)
+        cases, extras, renamed, skipped, ignored = convert(tables, mapping, a.feature)
         if not cases:
             raise ValueError("no table with Steps or Expected result columns; name them with --map")
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(a.out).write_text(markdown(cases, a.feature or Path(a.source).stem), encoding="utf-8")
+        Path(a.out).write_text(markdown(cases, a.feature or Path(a.source).stem, extras), encoding="utf-8")
     except (ReadError, ValueError, OSError) as e:
         sys.exit(str(e))
     print(f"{len(cases)} cases -> {a.out}")
-    for line in ([f"not imported: {c}" for c in unused] + [f"skipped section row: {s}" for s in skipped]
+    for line in ([f"not imported: {t}" for t in ignored] + [f"extra column: {c}" for c in extras] + [f"skipped section row: {s}" for s in skipped]
                  + [f"renamed: {o} -> {n}" for o, n in renamed] + [f"note: {n}" for n in excel_notes(tables)]):
         print(line)
 

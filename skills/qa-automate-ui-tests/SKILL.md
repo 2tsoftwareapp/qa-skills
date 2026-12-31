@@ -2,7 +2,7 @@
 name: qa-automate-ui-tests
 description: Turn selected test cases into automated UI (end-to-end) tests in the project's own framework, using page objects. Use when asked to automate a test case, write or fix Playwright, Cypress, Selenium or Appium tests, create page objects, or start an automation project. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.4.0"
+  version: "2.5.0"
 ---
 
 # qa-automate-ui-tests

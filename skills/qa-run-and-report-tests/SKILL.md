@@ -2,7 +2,7 @@
 name: qa-run-and-report-tests
 description: Run tests, classify failures and write the test execution report or daily QA report. Use when asked to run tests or regression, find why a test run failed or is flaky, summarize results, or write today's QA or standup report. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.4.0"
+  version: "2.5.0"
 ---
 
 # qa-run-and-report-tests
