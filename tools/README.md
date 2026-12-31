@@ -1,28 +1,37 @@
 # Agent Tools
 
-These are tool definitions designed for AI agents (ReAct-style or function-calling).
+Executable tools for AI agents (Python).
+
+## Setup
+```bash
+cd tools
+pip install -r requirements.txt
+```
 
 ## Available Tools
 
-| Tool | Purpose |
-|------|---------|
-| `sql_query` | Run parameterized SQL and return rows |
-| `api_create_user` | Create test user via API |
-| `api_delete_user` | Delete user via API (cleanup) |
+| Tool | Command | Purpose |
+|------|---------|---------|
+| `sql_query` | `python sql_query.py '<sql>' '<json_params>'` | Run parameterized SQL |
+| `api_create_user` | `python api_create_user.py '<json>'` | Create user via API |
+| `api_delete_user` | `python api_delete_user.py '<json>'` | Delete user via API |
 
-## Usage by Agent
+## Examples
 
-Agents should:
-1. Read the tool schema (name, description, parameters).
-2. Emit a proper Action + Action Input.
-3. Receive the Observation from the actual implementation.
+```bash
+# SQL
+python sql_query.py "SELECT id, email FROM users WHERE email = %s" '["test@example.com"]'
 
-Actual execution logic lives in:
-- `utils/sql-helper.ts`
-- `api/user-api.ts`
+# Create user
+python api_create_user.py '{"email":"test@example.com","password":"Pass123!"}'
 
-## Adding New Tools
+# Delete user
+python api_delete_user.py '{"id":"u_123"}'
+```
 
-1. Create a new file in `tools/` exporting a schema object.
-2. Add it to `tools/index.ts`.
-3. Implement the real logic in `api/` or `utils/` if needed.
+All tools print JSON to stdout so agents can parse the Observation easily.
+
+## Environment
+Tools read from environment variables (see `.env.example` in repo root):
+- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
+- `API_BASE_URL`
