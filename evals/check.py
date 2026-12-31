@@ -4,6 +4,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+from set_version import header, stamped
+
 ROOT = Path(__file__).resolve().parent.parent
 errors = []
 blocks = set()
@@ -26,6 +29,12 @@ for d in skills:
     if not re.fullmatch(r"(?!-)(?!.*--)[a-z0-9-]{1,64}(?<!-)", d.name):
         errors.append(f"{d.name}: invalid skill name")
     blocks.add(text.partition("## Workspace rules")[2])
+    version = re.search(r'^  version: "(.+)"$', text, re.M)
+    if not version or version.group(1) != json.loads((ROOT / "plugin.json").read_text())["version"]:
+        errors.append(f"{d.name}: metadata.version differs from plugin.json")
+    for extra in sorted(d.glob("*/*")):
+        if "__pycache__" not in extra.parts and extra.relative_to(d).as_posix() not in text:
+            errors.append(f"{d.name}: {extra.relative_to(d)} is not mentioned in SKILL.md")
     for md in d.rglob("*.md"):
         for link in re.findall(r"\]\(([^)#:]+)\)", md.read_text(encoding="utf-8")):
             target = (md.parent / link).resolve()
@@ -33,6 +42,19 @@ for d in skills:
                 errors.append(f"{md.relative_to(ROOT)}: bad link {link}")
 if len(blocks) != 1 or "" in blocks:
     errors.append("workspace rules block differs between skills")
+masks = {(ROOT / p).read_text(encoding="utf-8").partition("SECRET_KEY = ")[2].partition("return text\n")[0]
+         for p in ("skills/qa-report-bug/scripts/mask_evidence.py", "skills/qa-test-api-database/scripts/api_check.py")}
+if len(masks) != 1 or "" in masks:
+    errors.append("masking code differs between the two scripts")
+release = json.loads((ROOT / "plugin.json").read_text())["version"]
+for script in ROOT.glob("skills/*/scripts/*.py"):
+    if f'\nVERSION = "{release}"\n' not in script.read_text(encoding="utf-8"):
+        errors.append(f"{script.relative_to(ROOT)}: VERSION differs from plugin.json")
+for path in stamped():
+    if path.read_text(encoding="utf-8").split("\n")[0] != header(path, release):
+        errors.append(f"{path.relative_to(ROOT)}: version header differs from plugin.json")
+if f"## [{release}] - " not in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"):
+    errors.append(f"CHANGELOG.md has no entry for {release}")
 manifests = ["plugin.json", ".claude-plugin/plugin.json"]
 if len({json.loads((ROOT / m).read_text())["version"] for m in manifests}) != 1:
     errors.append("manifest versions differ")

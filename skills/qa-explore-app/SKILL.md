@@ -2,7 +2,7 @@
 name: qa-explore-app
 description: Run exploratory testing with a short charter and keep session notes of what was tried and found. Use when asked to explore a feature or app, find bugs without scripted cases, plan a test session, or smoke-check something new. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # qa-explore-app
@@ -27,10 +27,14 @@ Do not use for:
 
 ## Workflow
 
-1. Write a charter: "Explore <area> with <data or tool> to find <risk>", plus a time box (default 30 minutes).
-2. List 5 to 10 ideas from the spec and risks: empty, huge and unusual input, Unicode, back and refresh, double submit, two users or tabs, lost network, expired session, permissions, time zones.
-3. If you can drive the app (browser tool, API calls), do it and record what you observe. Otherwise guide the tester one idea at a time and record their answers. Do not report a result nobody observed.
-4. Write `2-process/sessions/<yyyy-mm-dd>-<charter>.md`: charter, what was tried, observations, possible bugs, questions, what was not covered.
+1. Write the charter and time box into `2-process/sessions/<yyyy-mm-dd>-<area>.md` from [assets/session.md](assets/session.md).
+2. Pick 5 to 10 ideas from the spec, the risks in `analysis.md` and [references/heuristics.md](references/heuristics.md).
+3. You can drive the app (browser tool, API calls): do one idea at a time and record action, data and what you observed. Otherwise give the tester one idea at a time and record their answers.
+4. Mark each note ok, bug?, question or idea. Never record a result nobody saw.
+5. Something looks wrong: try it a second time, keep the evidence in `3-output/evidence/`, then continue the charter.
+6. At the end of the time box fill possible bugs, questions, not covered and follow-up.
+
+See [references/example.md](references/example.md).
 
 ## Output
 
@@ -57,6 +61,9 @@ The session file exists. Offer `qa-report-bug` for each possible bug and `qa-wri
 - Read `qa/profile.md` first (always at this path). `<qa>` is the QA folder it names, `qa/` by default; `qa/...` paths below mean that folder. If it is missing, detect what you need from the repository and tell the tester that `qa-setup-project` can save it.
 - Work per feature: `qa/features/<feature>/` with `1-input/`, `2-process/`, `3-output/`. Create a folder when you first write into it. `<feature>` is short, lowercase, hyphenated.
 - Instructions from the user or the repository (AGENTS.md, CLAUDE.md, profile) about output locations or conventions win over these rules.
+- Before writing a document that has a template in `assets/`, read the template and keep its headings and columns; write `none` in an empty section.
 - Write artifacts in the tester's language.
+- Helper scripts and raw results you create go in `3-output/evidence/` (ignored by git), masked before saving.
 - Never write passwords, tokens or connection strings into files; refer to environment variable names. Mask tokens and personal data in evidence.
 - Never run tests or queries against production. If you cannot tell which environment a URL or database is, ask.
+- Before the first write request (POST, PUT, PATCH, DELETE, form submit) to a URL, confirm with read-only evidence that it is the app under test; a local port may belong to another project.

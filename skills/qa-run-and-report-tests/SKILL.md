@@ -2,7 +2,7 @@
 name: qa-run-and-report-tests
 description: Run tests, classify failures and write the test execution report or daily QA report. Use when asked to run tests or regression, find why a test run failed or is flaky, summarize results, or write today's QA or standup report. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # qa-run-and-report-tests
@@ -29,12 +29,16 @@ Do not use for:
 
 ## Workflow
 
-1. Run tests only if asked to; a report request alone uses existing results, `testcases.md` status and today's bug files.
-2. Run commands from the profile. Start with the affected tests, then the full suite if asked.
-3. Classify each failure: app defect, test script, test data, environment, or unknown. Rerun once to detect flakiness; a pass on rerun is reported as flaky, not as pass.
-4. Do not weaken or skip a test to make it pass. Propose the fix.
-5. Include manual results the tester gives you. Never fill in results for cases nobody ran.
-6. Write `3-output/reports/<yyyy-mm-dd>-<run>.md` from [assets/report.md](assets/report.md). A report covering several features goes to `qa/shared/reports/`.
+1. Choose the output: manual run log, daily report or release report. A report request alone does not run tests; use existing results, `testcases.md`, sessions and bug files of that date.
+2. Manual run: record results in `3-output/reports/<yyyy-mm-dd>-execution.md` from [assets/execution-log.md](assets/execution-log.md), only for cases somebody ran.
+3. Automated run: use the profile commands and write JUnit XML to `3-output/evidence/` (`pytest --junitxml=r1.xml`, `npx playwright test --reporter=junit` with `PLAYWRIGHT_JUNIT_OUTPUT_NAME=r1.xml`, Maven writes `target/surefire-reports/`).
+4. Failures: run them once more and summarize both runs:
+   `python3 <skill-dir>/scripts/summarize_results.py r1.xml --rerun r2.xml`
+5. Classify each failure with [references/failure-triage.md](references/failure-triage.md). Never weaken or skip a test to make it pass.
+6. Daily report: `3-output/reports/<yyyy-mm-dd>-daily.md` (several features: `qa/shared/reports/`) from [assets/report.md](assets/report.md). Count only work of that date.
+7. Release report: `qa/shared/reports/release-<name>.md` from [assets/release-report.md](assets/release-report.md), with a recommendation and what was not tested.
+
+See [references/example.md](references/example.md).
 
 ## Output
 
@@ -61,6 +65,9 @@ The report states what was run, what was not, and the remaining risk. Offer `qa-
 - Read `qa/profile.md` first (always at this path). `<qa>` is the QA folder it names, `qa/` by default; `qa/...` paths below mean that folder. If it is missing, detect what you need from the repository and tell the tester that `qa-setup-project` can save it.
 - Work per feature: `qa/features/<feature>/` with `1-input/`, `2-process/`, `3-output/`. Create a folder when you first write into it. `<feature>` is short, lowercase, hyphenated.
 - Instructions from the user or the repository (AGENTS.md, CLAUDE.md, profile) about output locations or conventions win over these rules.
+- Before writing a document that has a template in `assets/`, read the template and keep its headings and columns; write `none` in an empty section.
 - Write artifacts in the tester's language.
+- Helper scripts and raw results you create go in `3-output/evidence/` (ignored by git), masked before saving.
 - Never write passwords, tokens or connection strings into files; refer to environment variable names. Mask tokens and personal data in evidence.
 - Never run tests or queries against production. If you cannot tell which environment a URL or database is, ask.
+- Before the first write request (POST, PUT, PATCH, DELETE, form submit) to a URL, confirm with read-only evidence that it is the app under test; a local port may belong to another project.

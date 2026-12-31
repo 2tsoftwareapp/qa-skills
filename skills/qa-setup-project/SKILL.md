@@ -2,7 +2,7 @@
 name: qa-setup-project
 description: Set up the QA workspace in a repository. Scans the project (stack, test framework, API, database), writes qa/profile.md and creates the qa/ input, process and output folders. Use when starting QA work in a new project, or when asked to set up, initialize or organize the QA folders. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # qa-setup-project
@@ -28,13 +28,19 @@ Do not use for:
 
 ## Workflow
 
-1. Detect from the repository, reading only manifests and config: language, test framework, where tests live and how they are named, how to run them, API definition (OpenAPI, routes), database type, environment variable names (from example env files, never from real `.env` values).
-2. No source code (black-box testing) is fine: record the app URL only.
-3. Ask only what you could not detect and need: test environment URL, and the first feature to work on. At most two questions; leave unknown fields as `unknown`.
-4. Write `qa/profile.md` from [assets/profile.md](assets/profile.md). If it exists, update changed fields and keep the tester's edits.
-5. Create `qa/features/<feature>/1-input/` for the first feature and tell the tester to put the spec, ticket or screenshots there.
-6. Append the lines of [assets/gitignore.txt](assets/gitignore.txt) to the repository `.gitignore`, skipping lines already present. If the QA folder is not `qa/`, replace the leading `qa/` in those lines with its name. Confirm with `git check-ignore -q <qa>/features/x/3-output/a`.
-7. If the project has a database and `uv` is not installed, say so: `qa-test-api-database` needs it unless a database client is already available.
+1. Run the detector and read its JSON, then open only the files you need to confirm it:
+   `python3 <skill-dir>/scripts/detect_project.py .`
+2. Note language, test tools, how tests are run (`npm_scripts`, build files), API definitions, database type and environment variable names. Never read or print values from `.env`.
+3. No source code (black-box testing) is fine: record the app URL only.
+4. Ask only what detection cannot answer: test environment URL and first feature. At most two questions; unknown fields stay `unknown`.
+5. Create the workspace (add `--qa-folder <name>` if the tester wants another folder than `qa`):
+   `python3 <skill-dir>/scripts/init_workspace.py <feature>`
+   It creates the folders, copies `assets/profile.md` to `qa/profile.md` and appends the rules of `assets/gitignore.txt`.
+6. Fill `qa/profile.md` with what you detected; take run commands from the repository, else from [references/stacks.md](references/stacks.md). If it already existed, change only outdated fields.
+7. Confirm the rules work: `git check-ignore -q <qa>/features/<feature>/3-output/a`.
+8. Database present and `uv` missing: say that `qa-test-api-database` needs it unless a database client is available.
+
+See [references/example.md](references/example.md).
 
 ## Output
 
@@ -63,6 +69,9 @@ Result: Detected pytest and SQLite, asked for the test URL and first feature, wr
 - Read `qa/profile.md` first (always at this path). `<qa>` is the QA folder it names, `qa/` by default; `qa/...` paths below mean that folder. If it is missing, detect what you need from the repository and tell the tester that `qa-setup-project` can save it.
 - Work per feature: `qa/features/<feature>/` with `1-input/`, `2-process/`, `3-output/`. Create a folder when you first write into it. `<feature>` is short, lowercase, hyphenated.
 - Instructions from the user or the repository (AGENTS.md, CLAUDE.md, profile) about output locations or conventions win over these rules.
+- Before writing a document that has a template in `assets/`, read the template and keep its headings and columns; write `none` in an empty section.
 - Write artifacts in the tester's language.
+- Helper scripts and raw results you create go in `3-output/evidence/` (ignored by git), masked before saving.
 - Never write passwords, tokens or connection strings into files; refer to environment variable names. Mask tokens and personal data in evidence.
 - Never run tests or queries against production. If you cannot tell which environment a URL or database is, ask.
+- Before the first write request (POST, PUT, PATCH, DELETE, form submit) to a URL, confirm with read-only evidence that it is the app under test; a local port may belong to another project.

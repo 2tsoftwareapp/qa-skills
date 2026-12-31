@@ -2,7 +2,7 @@
 name: qa-automate-ui-tests
 description: Turn selected test cases into automated UI (end-to-end) tests in the project's own framework, using page objects. Use when asked to automate a test case, write or fix Playwright, Cypress, Selenium or Appium tests, create page objects, or start an automation project. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # qa-automate-ui-tests
@@ -29,14 +29,18 @@ Do not use for:
 
 ## Workflow
 
-1. Read the cases marked `ui` in `2-process/testcases.md`. Without cases, use `qa-write-test-cases` first or confirm the flow with the tester.
-2. Use the framework, folders, naming and helpers the repository already has. Read one existing test before writing.
-3. No UI test framework yet: propose one that matches the team's language and ask before adding it. For TypeScript, copy [assets/playwright-starter](assets/playwright-starter) into a new folder such as `e2e/`.
-4. Test code goes in the repository's test folder, not in `qa/`.
-5. Page objects hold locators and actions; tests hold assertions. See [references/page-objects.md](references/page-objects.md).
-6. Put the case ID in the test name: `TC-LOGIN-001 valid user signs in`.
-7. Read selectors from the source or the running page. Do not guess them.
-8. Run the new tests. Run them a second time to catch data collisions.
+1. Read the cases marked `ui`. Without cases, use `qa-write-test-cases` first or confirm the flow.
+2. Use the framework, folders, naming and helpers the repository has. Read one existing test before writing.
+3. No UI framework yet: propose one that fits the team's language and ask before adding it. For TypeScript copy `assets/playwright-starter` to a new folder such as `e2e/`, then `npm install` and `npx playwright install chromium`.
+4. Read selectors from the source or the running page, never guess. Follow [references/locators-and-waits.md](references/locators-and-waits.md).
+5. Page objects hold locators and actions, tests hold assertions: [references/page-objects.md](references/page-objects.md).
+6. Put the case ID in the test name. Create data through the API, clean it up.
+7. Run the new tests twice.
+8. Check the code and fix what it reports: `python3 <skill-dir>/scripts/check_ui_tests.py <test folder>`
+9. Intermittent failure: follow [references/flaky-tests.md](references/flaky-tests.md).
+10. Set the case status to `automated` in `testcases.md`. Test code stays in the test folder, not in `qa/`.
+
+See [references/example.md](references/example.md).
 
 ## Output
 
@@ -64,6 +68,9 @@ New tests pass twice, or each failure is explained as app defect, test problem o
 - Read `qa/profile.md` first (always at this path). `<qa>` is the QA folder it names, `qa/` by default; `qa/...` paths below mean that folder. If it is missing, detect what you need from the repository and tell the tester that `qa-setup-project` can save it.
 - Work per feature: `qa/features/<feature>/` with `1-input/`, `2-process/`, `3-output/`. Create a folder when you first write into it. `<feature>` is short, lowercase, hyphenated.
 - Instructions from the user or the repository (AGENTS.md, CLAUDE.md, profile) about output locations or conventions win over these rules.
+- Before writing a document that has a template in `assets/`, read the template and keep its headings and columns; write `none` in an empty section.
 - Write artifacts in the tester's language.
+- Helper scripts and raw results you create go in `3-output/evidence/` (ignored by git), masked before saving.
 - Never write passwords, tokens or connection strings into files; refer to environment variable names. Mask tokens and personal data in evidence.
 - Never run tests or queries against production. If you cannot tell which environment a URL or database is, ask.
+- Before the first write request (POST, PUT, PATCH, DELETE, form submit) to a URL, confirm with read-only evidence that it is the app under test; a local port may belong to another project.

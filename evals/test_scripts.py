@@ -1,0 +1,198 @@
+"""Behavior tests of the skill scripts. Run: python3 -m unittest discover -s evals -p 'test_*.py'"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.dont_write_bytecode = True
+
+
+def run(skill, script, *args, cwd=None, env=None):
+    return subprocess.run([sys.executable, "-B", str(ROOT / "skills" / skill / "scripts" / script), *map(str, args)],
+                          capture_output=True, text=True, encoding="utf-8", cwd=cwd, env={**os.environ, **(env or {})})
+
+
+CASES = """| ID | Title | Priority | Layer | Preconditions and data | Steps | Expected result | Status |
+|---|---|---|---|---|---|---|---|
+| TC-LOGIN-001 | Đăng nhập đúng | high | api | user | 1. Gọi API | HTTP 200 và có id | new |
+| TC-LOGIN-002 | Sai mật khẩu | medium | ui | user | 1. Nhập sai<br>2. Bấm | Hiện "sai mật khẩu" | automated |
+| TC-LOGIN-003 | Mở khoá | low | manual | | | unknown | blocked: Q1 |
+"""
+
+
+class TestScripts(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def put(self, name, text):
+        path = self.dir / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def test_detect_reports_stack_and_never_env_values(self):
+        self.put("requirements.txt", "pytest\npsycopg\n")
+        self.put("tests/test_a.py", "")
+        self.put(".env.example", "DATABASE_URL=postgres://u:hunter2@h/db\n")
+        self.put(".env", "SECRET=topsecret\n")
+        out = run("qa-setup-project", "detect_project.py", self.dir).stdout
+        found = json.loads(out)
+        self.assertEqual(found["languages"], ["python"])
+        self.assertEqual(found["test_tools"], ["pytest"])
+        self.assertEqual(found["databases"], ["postgres"])
+        self.assertEqual(found["env_names"], ["DATABASE_URL"])
+        self.assertNotIn("hunter2", out)
+        self.assertNotIn("topsecret", out)
+
+    def test_init_is_idempotent_and_honors_custom_folder(self):
+        for _ in range(2):
+            self.assertEqual(run("qa-setup-project", "init_workspace.py", "login", "--root", self.dir,
+                                 "--qa-folder", "quality").returncode, 0)
+        rules = (self.dir / ".gitignore").read_text().splitlines()
+        self.assertEqual(rules.count("quality/shared/reports/"), 1)
+        self.assertTrue((self.dir / "quality/features/login/1-input").is_dir())
+        self.assertIn("QA folder: quality/", (self.dir / "qa/profile.md").read_text())
+        self.assertNotEqual(run("qa-setup-project", "init_workspace.py", "../x", "--root", self.dir).returncode, 0)
+        self.assertNotEqual(run("qa-setup-project", "init_workspace.py", "a", "--root", self.dir,
+                                "--qa-folder", "../out").returncode, 0)
+
+    def test_check_testcases(self):
+        good = self.put("c.md", CASES)
+        self.assertEqual(run("qa-write-test-cases", "check_testcases.py", good).returncode, 0)
+        bad = self.put("b.md", CASES + "| TC-LOGIN-001 | x | urgent | api | | 1. | It works | done |\n")
+        result = run("qa-write-test-cases", "check_testcases.py", bad)
+        self.assertEqual(result.returncode, 1)
+        for text in ("duplicate ID", "Priority", "unknown status", "empty Steps", "not observable"):
+            self.assertIn(text, result.stdout)
+
+    def test_export_csv_keeps_vietnamese_and_blocks_formulas(self):
+        source = self.put("c.md", CASES.replace("Đăng nhập đúng", "=1+1 Đăng nhập"))
+        out = self.dir / "c.csv"
+        self.assertEqual(run("qa-write-test-cases", "export_testcases.py", source, "--out", out).returncode, 0)
+        text = out.read_text(encoding="utf-8-sig")
+        self.assertIn("'=1+1 Đăng nhập", text)
+        self.assertIn("1. Nhập sai\n2. Bấm", text)
+
+    def test_scan_automation(self):
+        self.put("qa/features/login/2-process/testcases.md", CASES)
+        found = json.loads(run("qa-learn-automation", "scan_automation.py", self.dir / "qa").stdout)
+        self.assertEqual(found["features"]["login"], {"total": 3, "automated": 1, "manual_only": 1})
+        self.assertEqual([c["id"] for c in found["next_candidates"]], ["TC-LOGIN-001"])
+
+    def test_mask_evidence(self):
+        secret = ('{"password": "p@ss w0rd", "name": "Hương"}\nAuthorization: Bearer abcdefghijklmnop\n'
+                  'GET /x?access_token=zzz999&page=2\npostgres://u:hunter2@db/x\nmail huong@example.com 0912345678\n'
+                  '{"name": "Cookie", "value": "sid=1234567"}\n')
+        source = self.put("log.txt", secret)
+        self.assertEqual(run("qa-report-bug", "mask_evidence.py", source, "--out-dir", self.dir / "out").returncode, 0)
+        text = (self.dir / "out/log.txt").read_text(encoding="utf-8")
+        for leaked in ("p@ss", "abcdefghijklmnop", "zzz999", "hunter2", "huong@", "0912345678", "1234567"):
+            self.assertNotIn(leaked, text)
+        self.assertIn("Hương", text)
+        self.assertIn("page=2", text)
+        self.assertEqual(source.read_text(encoding="utf-8"), secret)
+        self.assertNotEqual(run("qa-report-bug", "mask_evidence.py", source, "--out-dir", self.dir).returncode, 0)
+
+    def test_test_data_boundaries(self):
+        data = json.loads(run("qa-test-api-database", "make_test_data.py", "text", "--min", 8, "--max", 64).stdout)
+        lengths = {len(d["value"]): d["valid"] for d in data if d["case"].startswith("length")}
+        self.assertEqual(lengths, {7: False, 8: True, 9: True, 63: True, 64: True, 65: False})
+
+    def test_api_check(self):
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                self.send_response(201 if body["password"] == "s3cret-pass" else 400)
+                self.end_headers()
+                self.wfile.write(json.dumps({"id": 7, "token": "tok-123456", "who": body.get("who")}).encode())
+
+            def log_message(self, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            request = {"method": "POST", "path": "/u", "body": {"password": "${PW}", "who": "${unique}"}}
+            checks = self.put("a.json", json.dumps([
+                {"id": "ok", "request": request, "expect": {"status": 201, "fields": {"id": 7}}, "save": {"uid": "id"}},
+                {"id": "bad", "request": request, "expect": {"status": 200, "fields": {"nope": 1}}}]))
+            out = self.dir / "t.json"
+            result = run("qa-test-api-database", "api_check.py", checks, "--base-url-env", "BASE", "--out", out,
+                         env={"BASE": f"http://127.0.0.1:{server.server_port}", "PW": "s3cret-pass"})
+        finally:
+            server.shutdown()
+            server.server_close()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("PASS ok", result.stdout)
+        self.assertIn("status 201, expected 200", result.stdout)
+        saved = out.read_text(encoding="utf-8")
+        self.assertNotIn("s3cret-pass", saved)
+        self.assertNotIn("tok-123456", saved)
+
+    def test_check_ui_tests(self):
+        self.put("e2e/a.spec.ts", "test('TC-LOGIN-001 ok', async ({ page }) => {});\n")
+        self.assertEqual(run("qa-automate-ui-tests", "check_ui_tests.py", self.dir / "e2e").returncode, 0)
+        self.put("e2e/b.spec.ts", "test('no id', async ({ page }) => {\n  await page.waitForTimeout(1000);\n  await page.locator('#x').click();\n});\n")
+        out = run("qa-automate-ui-tests", "check_ui_tests.py", self.dir / "e2e").stdout
+        for text in ("fixed sleep", "locator inside a test", "no case ID"):
+            self.assertIn(text, out)
+
+    def test_summarize_results_with_rerun(self):
+        xml = '<testsuite><testcase classname="t" name="test_TC_LOGIN_001">{}</testcase><testcase classname="t" name="test[TC-LOGIN-002]"/></testsuite>'
+        first = self.put("1.xml", xml.format('<failure message="boom"/>'))
+        second = self.put("2.xml", xml.format(""))
+        out = json.loads(run("qa-run-and-report-tests", "summarize_results.py", first, "--rerun", second).stdout)
+        self.assertEqual((out["total"], out["passed"], out["flaky"], out["failed"]), (2, 1, 1, 0))
+        self.assertEqual(out["case_ids_run"], ["TC-LOGIN-001", "TC-LOGIN-002"])
+
+
+    def test_regressions(self):
+        sys.path.insert(0, str(ROOT / "skills/qa-test-api-database/scripts"))
+        import api_check
+        self.assertEqual(api_check.expand("${n}", {"n": 7}), 7)
+        self.assertEqual(api_check.expand("/u/${n}", {"n": 7}), "/u/7")
+        har = json.dumps({"postData": {"text": json.dumps({"password": "hunter2x", "email": "a@b.co"})}, "ts": 1767168000000, "card": "4111 1111 1111 1111"})
+        masked = api_check.mask(har)
+        self.assertNotIn("hunter2x", masked)
+        self.assertNotIn("4111 1111", masked)
+        self.assertIn("1767168000000", masked)
+        ok = self.put("ok.md", CASES.replace("HTTP 200 và có id", "HTTP 200 OK"))
+        self.assertEqual(run("qa-write-test-cases", "check_testcases.py", ok).returncode, 0)
+        dup = self.put("d.xml", '<testsuites><testsuite hostname="chromium"><testcase classname="a" name="t"><failure message="x"/></testcase></testsuite><testsuite hostname="firefox"><testcase classname="a" name="t"/></testsuite></testsuites>')
+        out = json.loads(run("qa-run-and-report-tests", "summarize_results.py", dup).stdout)
+        self.assertEqual((out["total"], out["failed"]), (2, 1))
+        result = run("qa-test-api-database", "make_test_data.py", "text", env={"PYTHONIOENCODING": "cp1252"})
+        self.assertEqual(result.returncode, 0, result.stderr[-300:])
+
+    def test_every_script_reports_the_release_version(self):
+        release = json.loads((ROOT / "plugin.json").read_text())["version"]
+        for script in sorted(ROOT.glob("skills/*/scripts/*.py")):
+            result = run(script.parts[-3], script.name, "--version")
+            self.assertEqual(result.stdout.strip(), release, script.name)
+
+    def test_db_query_sqlite_reads_only(self):
+        import sqlite3
+        db = sqlite3.connect(self.dir / "a.db")
+        db.execute("create table u(id int)")
+        db.execute("insert into u values(1)")
+        db.commit()
+        db.close()
+        env = {"DB": "sqlite:///" + (self.dir / "a.db").as_posix()}
+        read = run("qa-test-api-database", "db_query.py", "select id from u where id=?", "--url-env", "DB", "--params", "[1]", env=env)
+        self.assertEqual(json.loads(read.stdout)["rows"], [{"id": 1}])
+        for sql in ("delete from u", "select 1; delete from u", "with x as (select 1) delete from u"):
+            self.assertEqual(run("qa-test-api-database", "db_query.py", sql, "--url-env", "DB", env=env).returncode, 1, sql)
+
+
+if __name__ == "__main__":
+    unittest.main()

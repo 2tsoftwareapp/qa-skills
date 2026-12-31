@@ -4,3 +4,4 @@ qa/features/*/2-process/data/
 qa/features/*/2-process/sessions/
 qa/features/*/3-output/
 qa/shared/data/
+qa/shared/reports/

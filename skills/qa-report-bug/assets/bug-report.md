@@ -1,3 +1,4 @@
+<!-- qa-skills bug-report 2.1.0 -->
 # <Area>: <what is wrong, under which condition>
 
 - Severity: critical | major | minor | trivial

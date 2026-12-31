@@ -2,7 +2,7 @@
 name: qa-learn-automation
 description: Coach a manual tester toward automation using their own project, with the next small exercise. Use when asked how to learn test automation, what to learn or automate next, for a learning roadmap, or to reduce repetitive daily QA work. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # qa-learn-automation
@@ -27,17 +27,19 @@ Do not use for:
 
 ## Workflow
 
-1. Look at `qa/features/` and the repository tests: which cases exist, which are automated, what is repeated by hand.
-2. Ask what the tester already knows (at most two questions) and how much time they have per week.
-3. Place them in [references/roadmap.md](references/roadmap.md).
-4. Give one next exercise on their own project, doable in one sitting, with how to check the result. Explain the concept it practices in a few lines.
-5. For repetitive work, name the task, the time it costs now (as the tester says), and the smallest automation that removes it.
+1. See what exists: `python3 <skill-dir>/scripts/scan_automation.py qa` (counts per feature and next candidates), plus the repository tests.
+2. Ask what the tester already knows and hours per week, at most two questions.
+3. Place them in [references/roadmap.md](references/roadmap.md) by exit checks, not by time spent.
+4. Give one exercise on their own project, doable in one sitting, with how to check it and the concept it practices.
+5. Repetitive work: record it in `qa/shared/automation-backlog.md` from [assets/automation-backlog.md](assets/automation-backlog.md), using the tester's own times.
+6. A longer plan, when asked: `qa/shared/learning-plan.md` from [assets/learning-plan.md](assets/learning-plan.md).
 
-This skill writes no files unless asked.
+See [references/example.md](references/example.md).
 
 ## Output
 
-- Advice in the conversation; files only when asked
+- Advice in the conversation
+- `qa/shared/automation-backlog.md` and `learning-plan.md` when useful or asked
 
 ## Example
 
@@ -59,6 +61,9 @@ The tester has one concrete next step.
 - Read `qa/profile.md` first (always at this path). `<qa>` is the QA folder it names, `qa/` by default; `qa/...` paths below mean that folder. If it is missing, detect what you need from the repository and tell the tester that `qa-setup-project` can save it.
 - Work per feature: `qa/features/<feature>/` with `1-input/`, `2-process/`, `3-output/`. Create a folder when you first write into it. `<feature>` is short, lowercase, hyphenated.
 - Instructions from the user or the repository (AGENTS.md, CLAUDE.md, profile) about output locations or conventions win over these rules.
+- Before writing a document that has a template in `assets/`, read the template and keep its headings and columns; write `none` in an empty section.
 - Write artifacts in the tester's language.
+- Helper scripts and raw results you create go in `3-output/evidence/` (ignored by git), masked before saving.
 - Never write passwords, tokens or connection strings into files; refer to environment variable names. Mask tokens and personal data in evidence.
 - Never run tests or queries against production. If you cannot tell which environment a URL or database is, ask.
+- Before the first write request (POST, PUT, PATCH, DELETE, form submit) to a URL, confirm with read-only evidence that it is the app under test; a local port may belong to another project.

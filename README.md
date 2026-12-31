@@ -4,6 +4,25 @@ Senior-level QA automation skills for AI agents.
 
 Plugin for Claude Code, Codex and Antigravity, built on the Agent Skills standard.
 
+```mermaid
+flowchart LR
+  IN["1-input<br/>spec, ticket"] --> W["qa-write-test-cases"]
+  W --> TC[("testcases.md<br/>case IDs")]
+  TC --> API["qa-test-api-database"]
+  TC --> UI["qa-automate-ui-tests"]
+  TC --> RUN["qa-run-and-report-tests"]
+  IN --> EXP["qa-explore-app"]
+  API --> EV[("evidence")]
+  UI --> RUN
+  EXP --> EV
+  EV --> BUG["qa-report-bug"]
+  BUG --> OUT["3-output<br/>bugs, reports"]
+  RUN --> OUT
+  TC --> LEARN["qa-learn-automation"]
+```
+
+Design: [docs/architecture.md](docs/architecture.md). Changes: [CHANGELOG.md](CHANGELOG.md), current version 2.1.0.
+
 ## Install
 
 Pick one channel per agent. Installing twice can list each skill twice.
@@ -32,16 +51,24 @@ mkdir -p ~/.claude/skills && cp -r skills/* ~/.claude/skills/   # Claude Code
 
 Open any project and ask your agent: "set up QA for this project" (`qa-setup-project`). Then put a spec in the feature's `1-input/` folder and ask for test cases.
 
-| Skill | Daily task |
-|---|---|
-| `qa-setup-project` | Scan the project, create the `qa/` folders |
-| `qa-write-test-cases` | Analyze a spec, write cases, choose manual or automated |
-| `qa-test-api-database` | Test APIs, verify data with SQL, prepare test data |
-| `qa-automate-ui-tests` | Turn cases into UI tests |
-| `qa-explore-app` | Exploratory sessions |
-| `qa-run-and-report-tests` | Run tests, classify failures, daily report |
-| `qa-report-bug` | Investigate and write bug reports |
-| `qa-learn-automation` | Move from manual testing to automation |
+| Daily task | Skill | Template | Output |
+|---|---|---|---|
+| Start on a project | `qa-setup-project` | profile.md | `qa/profile.md` |
+| Read a spec, ask the BA | `qa-write-test-cases` | analysis.md | `2-process/analysis.md` |
+| Plan a sprint or release | `qa-write-test-cases` | test-plan.md | `qa/shared/reports/` |
+| Write test cases | `qa-write-test-cases` | testcases.md | `2-process/testcases.md` |
+| Prepare test data | `qa-test-api-database` | test-data.md | `2-process/data/` |
+| Check data with SQL | `qa-test-api-database` | setup.sql, verify.sql, cleanup.sql | `2-process/sql/` |
+| Test an API | `qa-test-api-database` | api-check.json | `3-output/evidence/` |
+| Automate a case | `qa-automate-ui-tests` | playwright-starter/ | repository test folder |
+| Explore | `qa-explore-app` | session.md | `2-process/sessions/` |
+| Run cases by hand | `qa-run-and-report-tests` | execution-log.md | `3-output/reports/` |
+| Daily report | `qa-run-and-report-tests` | report.md | `3-output/reports/` |
+| Release report | `qa-run-and-report-tests` | release-report.md | `qa/shared/reports/` |
+| Report a bug | `qa-report-bug` | bug-report.md | `3-output/bugs/` |
+| Retest a fix | `qa-report-bug` | retest.md | `3-output/bugs/` |
+| Choose what to automate | `qa-learn-automation` | automation-backlog.md | `qa/shared/` |
+| Plan learning | `qa-learn-automation` | learning-plan.md | `qa/shared/` |
 
 ## Workspace in your project
 
@@ -59,6 +86,8 @@ qa/
 
 ```bash
 python3 evals/check.py
+python3 -m unittest discover -s evals -p 'test_*.py'
+python3 evals/set_version.py <x.y.z>   # new release, then update CHANGELOG.md
 ```
 
 `evals/triggers.json` lists prompts and the skill each one should activate.

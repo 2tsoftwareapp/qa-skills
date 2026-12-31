@@ -9,6 +9,7 @@ import os
 import sys
 from urllib.parse import unquote, urlsplit
 
+VERSION = "2.1.0"
 READ_WORDS = ("select", "with", "show", "explain", "describe")
 
 
@@ -66,7 +67,10 @@ def fetch(cur, limit):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")  # Windows defaults cannot print Vietnamese
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--version", action="version", version=VERSION)
     ap.add_argument("sql", nargs="?")
     ap.add_argument("--file")
     ap.add_argument("--url-env", required=True)

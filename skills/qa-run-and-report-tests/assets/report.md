@@ -1,17 +1,21 @@
-# QA report <yyyy-mm-dd>
+<!-- qa-skills report 2.1.0 -->
+# Daily QA report <yyyy-mm-dd>
 
 ## Summary
-<one or two sentences: can it ship, and what is the main risk>
+<one or two sentences: state of the work and the main risk>
 
+## Done today
+| Task | Result | Link or file |
+|---|---|---|
+
+## Test results
 | Total | Passed | Failed | Flaky | Blocked | Not run |
 |---|---|---|---|---|---|
 
-## Failures
-| Case | Class | Note | Bug |
-|---|---|---|---|
+## Bugs
+| Bug | Severity | Status |
+|---|---|---|
 
-## Done today
-
-## Next
-
-## Blockers and risks
+## Blockers (who is needed, since when)
+## Plan for tomorrow
+## Risks

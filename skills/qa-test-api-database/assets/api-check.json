@@ -1,0 +1,13 @@
+[
+  {
+    "id": "TC-LOGIN-001",
+    "request": {"method": "POST", "path": "/users", "body": {"email": "qa-${unique}@example.test", "password": "${QA_PASSWORD}"}},
+    "expect": {"status": 201},
+    "save": {"user_id": "id"}
+  },
+  {
+    "id": "TC-LOGIN-005",
+    "request": {"method": "POST", "path": "/login", "body": {"email": "qa-${unique}@example.test", "password": "${QA_PASSWORD}"}},
+    "expect": {"status": 200, "fields": {"id": "${user_id}"}}
+  }
+]
