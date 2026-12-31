@@ -1,0 +1,6 @@
+# QA workspace: may contain customer documents or real data
+qa/features/*/1-input/
+qa/features/*/2-process/data/
+qa/features/*/2-process/sessions/
+qa/features/*/3-output/
+qa/shared/data/

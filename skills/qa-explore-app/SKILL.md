@@ -1,0 +1,62 @@
+---
+name: qa-explore-app
+description: Run exploratory testing with a short charter and keep session notes of what was tried and found. Use when asked to explore a feature or app, find bugs without scripted cases, plan a test session, or smoke-check something new. Always load this skill before answering such a request, even a short one.
+metadata:
+  version: "2.0.0"
+---
+
+# qa-explore-app
+
+## Overview
+
+Runs a time-boxed exploratory session and records what was actually observed.
+
+## When to use
+
+- Exploring a feature without scripted cases
+- Smoke-checking something new
+
+Do not use for:
+
+- Running existing cases (`qa-run-and-report-tests`)
+- Writing formal cases (`qa-write-test-cases`)
+
+## Inputs
+
+- Spec or app in `1-input/` or the test environment URL
+
+## Workflow
+
+1. Write a charter: "Explore <area> with <data or tool> to find <risk>", plus a time box (default 30 minutes).
+2. List 5 to 10 ideas from the spec and risks: empty, huge and unusual input, Unicode, back and refresh, double submit, two users or tabs, lost network, expired session, permissions, time zones.
+3. If you can drive the app (browser tool, API calls), do it and record what you observe. Otherwise guide the tester one idea at a time and record their answers. Do not report a result nobody observed.
+4. Write `2-process/sessions/<yyyy-mm-dd>-<charter>.md`: charter, what was tried, observations, possible bugs, questions, what was not covered.
+
+## Output
+
+- `2-process/sessions/<yyyy-mm-dd>-<charter>.md`
+
+## Example
+
+Request: "Explore the checkout screen"
+
+Result: Charter on double submit and coupon limits; two possible bugs and one area not covered.
+
+## Edge cases
+
+- No access to the app: produce the charter and ideas, leave observations empty.
+- Action that sends real email, payment or deletes shared data: ask first.
+- Session runs out of time: list what remains.
+
+## Done when
+
+The session file exists. Offer `qa-report-bug` for each possible bug and `qa-write-test-cases` for gaps worth keeping.
+
+## Workspace rules
+
+- Read `qa/profile.md` first (always at this path). `<qa>` is the QA folder it names, `qa/` by default; `qa/...` paths below mean that folder. If it is missing, detect what you need from the repository and tell the tester that `qa-setup-project` can save it.
+- Work per feature: `qa/features/<feature>/` with `1-input/`, `2-process/`, `3-output/`. Create a folder when you first write into it. `<feature>` is short, lowercase, hyphenated.
+- Instructions from the user or the repository (AGENTS.md, CLAUDE.md, profile) about output locations or conventions win over these rules.
+- Write artifacts in the tester's language.
+- Never write passwords, tokens or connection strings into files; refer to environment variable names. Mask tokens and personal data in evidence.
+- Never run tests or queries against production. If you cannot tell which environment a URL or database is, ask.

@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "Set up the QA folders for this project",
+    "skill": "qa-setup-project"
+  },
+  {
+    "prompt": "Viết test case cho chức năng đăng nhập",
+    "skill": "qa-write-test-cases"
+  },
+  {
+    "prompt": "Test the POST /orders endpoint and check the database row",
+    "skill": "qa-test-api-database"
+  },
+  {
+    "prompt": "Automate TC-LOGIN-001 as an end-to-end test",
+    "skill": "qa-automate-ui-tests"
+  },
+  {
+    "prompt": "Explore the checkout screen and look for bugs",
+    "skill": "qa-explore-app"
+  },
+  {
+    "prompt": "Viết báo cáo QA hôm nay",
+    "skill": "qa-run-and-report-tests"
+  },
+  {
+    "prompt": "Login returns 500 when the password has an emoji, write it up",
+    "skill": "qa-report-bug"
+  },
+  {
+    "prompt": "I am a manual tester, what should I learn next?",
+    "skill": "qa-learn-automation"
+  },
+  {
+    "prompt": "What is the capital of France?",
+    "skill": null
+  },
+  {
+    "prompt": "Rename the variable x to count in app.py",
+    "skill": null
+  }
+]

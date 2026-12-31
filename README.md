@@ -4,17 +4,6 @@ Senior-level QA automation skills for AI agents.
 
 Plugin for Claude Code, Codex and Antigravity, built on the Agent Skills standard.
 
-## Structure
-
-```
-├── skills/                       # All skills
-├── plugin.json                   # Codex + Antigravity
-├── .claude-plugin/               # Claude Code
-├── .agents/plugins/              # Codex marketplace
-├── automation/                   # Reference Playwright framework example
-└── docs/                         # Extra notes
-```
-
 ## Install
 
 Pick one channel per agent. Installing twice can list each skill twice.
@@ -39,33 +28,37 @@ mkdir -p ~/.agents/skills && cp -r skills/* ~/.agents/skills/   # Codex, Antigra
 mkdir -p ~/.claude/skills && cp -r skills/* ~/.claude/skills/   # Claude Code
 ```
 
-Start with the **`qa-automation`** skill.
+## Use
 
-## Skills
+Open any project and ask your agent: "set up QA for this project" (`qa-setup-project`). Then put a spec in the feature's `1-input/` folder and ask for test cases.
 
-| Skill | What it does |
-|-------|----------------|
-| `qa-automation` | Main framework: principles, pyramid, workflow, structure |
-| `pom-framework` | Clean Page Object Model |
-| `api-sql-testing` | API + SQL verification + bundled scripts |
-| `test-pyramid` | Coverage strategy and decision matrix |
-| `daily-qa-tasks` | Senior daily workflow |
-| `parameterized-queries` | Safe SQL patterns |
-| `injection-prevention` | SQL and NoSQL injection defense |
-| `tool-stack` | Language and tool selection |
-| `90-day-roadmap` | 90-day learning path |
+| Skill | Daily task |
+|---|---|
+| `qa-setup-project` | Scan the project, create the `qa/` folders |
+| `qa-write-test-cases` | Analyze a spec, write cases, choose manual or automated |
+| `qa-test-api-database` | Test APIs, verify data with SQL, prepare test data |
+| `qa-automate-ui-tests` | Turn cases into UI tests |
+| `qa-explore-app` | Exploratory sessions |
+| `qa-run-and-report-tests` | Run tests, classify failures, daily report |
+| `qa-report-bug` | Investigate and write bug reports |
+| `qa-learn-automation` | Move from manual testing to automation |
 
-## Reference Example
+## Workspace in your project
 
-See `automation/` for a clean Playwright project structure that follows the skills.
+```text
+qa/
+├── profile.md
+├── shared/{data,sql,reports}/
+└── features/<feature>/
+    ├── 1-input/     # spec, ticket, screenshots
+    ├── 2-process/   # analysis.md, testcases.md, data/, sql/, sessions/
+    └── 3-output/    # reports/, bugs/, evidence/
+```
 
-## Principles
+## Develop
 
-- API + SQL first
-- Thin UI layer
-- Independent test data
-- No hard sleeps
-- Parameterized queries only
-- Parallel-safe tests
+```bash
+python3 evals/check.py
+```
 
-Built from real senior automation practices.
+`evals/triggers.json` lists prompts and the skill each one should activate.
