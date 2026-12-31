@@ -5,7 +5,14 @@ description: Select languages and tools for UI, API, and database automation. Us
 
 # Tool Stack
 
-Choose tools based on team language preference, existing ecosystem, and maintenance cost.
+Choose tools based on team language preference, existing ecosystem, and long-term maintenance cost.
+
+## Core Rules
+1. Prefer one primary language and become strong in it.
+2. Implement API testing in code, not only in Postman/Bruno.
+3. Use parameterized queries for all database checks.
+4. Favor tools with strong auto-waiting and tracing when starting new projects.
+5. Add mobile or performance tools only after UI, API, and SQL foundations are solid.
 
 ## Recommended options
 
@@ -18,17 +25,24 @@ Choose tools based on team language preference, existing ecosystem, and maintena
 | Reporting | Allure, HTML reports | Custom or framework built-in |
 | Version control | Git | — |
 
-## Selection guidance
-- **Playwright** — fastest growing, excellent auto-waiting, built-in tracing, works well for both UI and API.
-- **Selenium + TestNG/JUnit** — mature, common in large enterprise Java environments.
-- **API testing** — almost always required for mid/senior roles; implement it in code, not only in Postman.
-- **SQL** — use parameterized queries from the test code to verify data.
-- Prefer one primary language and become strong in it (OOP, async, error handling).
+## Decision Process
+When choosing or recommending a stack:
+1. List the team’s current language and existing tools.
+2. Evaluate maintenance cost and auto-waiting / tracing quality.
+3. Prefer the option that reduces flakiness and keeps API + UI in the same language when possible.
+4. If multiple options are close, choose the one the team can support long-term.
 
 ## Learning priority
-1. One solid programming language.
+1. One solid programming language (OOP, async, error handling).
 2. UI automation with a maintainable page object structure.
 3. API automation in code.
 4. Database verification.
 5. Git workflow.
 6. Mobile or performance tools only after the above are solid.
+
+## Reflection Checklist
+- [ ] Is API testing implemented in code?
+- [ ] Are database queries parameterized?
+- [ ] Does the stack minimize hard waits and flakiness?
+- [ ] Can the team maintain the chosen tools long-term?
+- [ ] Are advanced tools (mobile, performance) deferred until foundations are ready?
