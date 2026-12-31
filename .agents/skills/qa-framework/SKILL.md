@@ -1,82 +1,72 @@
 ---
 name: qa-framework
-description: Full QA automation framework for agents. Use when starting automation on a project, organizing test structure, deciding architecture, or applying senior-level QA practices. Provides skills, tools, and folder conventions.
+description: Complete QA automation framework for agents. Use when working on any project's test automation. Provides architecture, folder structure, tools, skills, and senior-level practices.
 ---
 
 # QA Framework
 
-A complete framework for AI agents to perform senior-level QA automation work on any project.
-
-## When to Use
-- Starting test automation on a new or existing project
-- Deciding folder structure, architecture, and tool usage
-- Writing or reviewing tests, page objects, API helpers, or SQL verification
-- Mentoring or enforcing clean automation practices
+Installable framework that gives an agent everything needed to do senior-level QA automation on any project.
 
 ## Core Principles
-1. Prefer API + SQL verification over UI when possible.
-2. Keep UI automation thin (critical journeys only).
-3. Use Page Object Model. Locators stay in page classes.
-4. Test data must be independent (create via API, clean up after).
-5. Never use hard sleeps.
-6. Parameterized queries only.
 
-## Recommended Project Structure
+1. **API + SQL first** — Verify business logic at the API and database layers whenever possible.
+2. **Thin UI** — Automate only critical user journeys with UI tests.
+3. **Page Object Model** — Locators and actions live in page classes, never in tests.
+4. **Independent data** — Create test data via API, clean it up afterward.
+5. **No hard sleeps** — Use framework auto-waiting or explicit waits.
+6. **Parameterized queries only** — Never concatenate SQL.
 
-When working on a project, organize automation as follows:
+## Recommended Structure for Any Project
 
 ```
-project/
+<project>/ 
 ├── tests/
-│   ├── e2e/                 # Thin UI tests
-│   ├── api/                 # API tests
-│   └── sql/                 # Optional direct SQL checks
-├── pages/                   # Page Objects
-├── api/                     # API helpers (setup/cleanup)
+│   ├── e2e/              # Thin UI tests
+│   └── api/              # API-level tests
+├── pages/                # Page Objects
+├── api/                  # API helpers for data setup/cleanup
 ├── utils/
-│   └── sql-helper.ts
-├── data/                    # Static test data (if needed)
+│   └── sql-helper.ts    # Parameterized SQL helper
+├── data/                 # Optional static data
 ├── playwright.config.ts
 └── .env
 ```
 
-## Available Tools
+## Built-in Tools
 
-Agents can use these tools (located in `tools/`):
+Located in `tools/` (Python, executable):
 
-| Tool | Purpose |
-|------|---------|
-| `sql_query` | Run parameterized SQL |
-| `api_create_user` | Create test user |
-| `api_delete_user` | Clean up user |
+| Tool | Usage |
+|------|-------|
+| `sql_query` | `python tools/sql_query.py "<sql>" '<json_params>'` |
+| `api_create_user` | `python tools/api_create_user.py '<json>'` |
+| `api_delete_user` | `python tools/api_delete_user.py '<json>'` |
 
-See `tools/README.md` for invocation.
+## Standard Workflow
 
-## Workflow
+1. Analyze requirements and risk.
+2. Decide coverage using the test pyramid (prefer API).
+3. Create independent test data via API tools/helpers.
+4. Implement page objects (if UI is needed) and tests.
+5. Verify with API response + SQL when appropriate.
+6. Clean up test data.
+7. Run reflection checklist.
 
-1. **Analyze** — Read requirements, identify high-ROI flows.
-2. **Design** — Decide API vs UI coverage (use test-pyramid skill).
-3. **Setup data** — Use API helpers to create independent data.
-4. **Implement** — Page objects + thin tests, or API tests.
-5. **Verify** — Assert via UI response + SQL when needed.
-6. **Clean up** — Always remove test data.
+## Related Skills (load as needed)
 
-## Related Skills
-
-Load these as needed:
 - `pom-framework`
 - `api-sql-testing`
 - `test-pyramid`
+- `daily-qa-tasks`
 - `injection-prevention`
 - `parameterized-queries`
-- `daily-qa-tasks`
+- `tool-stack`
 
 ## Reflection Checklist
 
-Before finishing any automation task:
-- [ ] Is coverage balanced (API-heavy, UI-thin)?
-- [ ] Are locators only in page objects?
-- [ ] Is test data independent?
-- [ ] Are queries parameterized?
-- [ ] No hard sleeps?
-- [ ] Cleanup is handled?
+- [ ] Coverage is API-heavy and UI-thin
+- [ ] Locators exist only in page objects
+- [ ] Test data is independent and cleaned up
+- [ ] All SQL is parameterized
+- [ ] No hard sleeps
+- [ ] Tests can run in parallel
