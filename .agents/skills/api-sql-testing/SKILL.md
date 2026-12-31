@@ -14,25 +14,25 @@ Verify business logic and data at the API and database layers. This is usually f
 4. Make test data independent so tests can run in parallel.
 5. Cover both success and error paths at the API level.
 
-## Bundled Scripts
+## Tools
 
-Executable tools live in `scripts/`:
+Executable tools live in `.agents/tools/`:
 
-| Script | Purpose |
-|--------|---------|
-| `scripts/sql_query.py` | Run parameterized SQL |
-| `scripts/api_create_user.py` | Create user via API |
-| `scripts/api_delete_user.py` | Delete user via API |
+| Tool | Purpose |
+|------|---------|
+| `.agents/tools/sql_query.py` | Run parameterized SQL |
+| `.agents/tools/api_create_user.py` | Create user via API |
+| `.agents/tools/api_delete_user.py` | Delete user via API |
 
 Install dependencies:
 ```bash
-pip install -r scripts/requirements.txt
+pip install -r .agents/tools/requirements.txt
 ```
 
 Example invocation:
 ```bash
-python scripts/sql_query.py "SELECT id, email FROM users WHERE email = %s" '["test@example.com"]'
-python scripts/api_create_user.py '{"email":"test@example.com","password":"Pass123!"}'
+python .agents/tools/sql_query.py "SELECT id, email FROM users WHERE email = %s" '["test@example.com"]'
+python .agents/tools/api_create_user.py '{"email":"test@example.com","password":"Pass123!"}'
 ```
 
 ## Standard Flow
