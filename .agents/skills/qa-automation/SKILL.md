@@ -46,12 +46,12 @@ Target full regression under 30 minutes.
 
 - Project structure: see [references/project-structure.md](references/project-structure.md)
 - Automation decision matrix: see [references/decision-matrix.md](references/decision-matrix.md)
-- Tools: see `.agents/tools/` (used by `api-sql-testing` skill)
+- API + SQL tools: see `api-sql-testing` skill (`scripts/` folder)
 
 ## Related Skills
 
 - `pom-framework` — Page Object Model
-- `api-sql-testing` — API + SQL patterns
+- `api-sql-testing` — API + SQL patterns and scripts
 - `test-pyramid` — Detailed pyramid guidance
 - `daily-qa-tasks` — Senior daily workflow
 - `parameterized-queries` — Safe SQL
