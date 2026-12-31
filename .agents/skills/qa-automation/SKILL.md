@@ -44,6 +44,16 @@ Prefer API+SQL over UI for the same logic. Keep UI suite small and stable.
 └── .env
 ```
 
+## Bundled Tools
+
+Executable scripts live inside skills (standard `.agents` layout):
+
+- `api-sql-testing/scripts/sql_query.py`
+- `api-sql-testing/scripts/api_create_user.py`
+- `api-sql-testing/scripts/api_delete_user.py`
+
+See the `api-sql-testing` skill for usage.
+
 ## Daily Workflow
 
 1. **Spec & Risk** — Identify high-frequency, stable, high-impact flows. Skip unstable or low-ROI ones.
@@ -86,7 +96,7 @@ Before finishing any automation work:
 Load these for deeper guidance:
 
 - `pom-framework` — Page Object Model rules and examples
-- `api-sql-testing` — API + database verification patterns
+- `api-sql-testing` — API + database verification patterns + bundled scripts
 - `test-pyramid` — Detailed pyramid and anti-patterns
 - `daily-qa-tasks` — Upgrading the six everyday tasks
 - `parameterized-queries` — Safe SQL patterns
