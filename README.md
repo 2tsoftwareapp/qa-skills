@@ -30,13 +30,15 @@ A complete set of skills that teach an agent how to:
 - Follow senior daily workflow and ownership boundaries
 - Avoid common anti-patterns (hard sleeps, shared data, UI bloat)
 
+Tools (Python scripts) are bundled inside skills under `scripts/`.
+
 ## Skills Included
 
 | Skill                  | Purpose                                      |
 |------------------------|----------------------------------------------|
 | `qa-automation`        | Main framework (start here)                  |
 | `pom-framework`        | Page Object Model rules + examples           |
-| `api-sql-testing`      | API + SQL verification patterns              |
+| `api-sql-testing`      | API + SQL verification + bundled scripts     |
 | `test-pyramid`         | Coverage targets and decision matrix         |
 | `daily-qa-tasks`       | Upgrade six everyday tasks to senior level   |
 | `parameterized-queries`| Safe SQL query patterns                      |
@@ -44,24 +46,24 @@ A complete set of skills that teach an agent how to:
 | `tool-stack`           | Language and tool selection                  |
 | `90-day-roadmap`       | 90-day learning path                         |
 
-## Usage
-
-1. Install the skills as shown above.
-2. In any project, ask the agent to apply QA automation practices.
-3. The agent loads `qa-automation` (or a more specific skill) and follows the principles, structure, and checklists.
-
 ## Structure
 
 ```
 .agents/skills/
-├── qa-automation/          # Main skill
-├── pom-framework/
+├── qa-automation/
+│   └── SKILL.md
 ├── api-sql-testing/
-├── test-pyramid/
+│   ├── SKILL.md
+│   └── scripts/
+│       ├── sql_query.py
+│       ├── api_create_user.py
+│       ├── api_delete_user.py
+│       └── requirements.txt
+├── pom-framework/
 └── ...
 ```
 
-Each skill follows the open Agent Skills specification (`SKILL.md` with required frontmatter).
+Each skill follows the open Agent Skills specification.
 
 ## Philosophy
 
