@@ -19,6 +19,7 @@ Practical skills that matter: API + SQL + clean Page Object Model + fast regress
 | `prompt-engineering` | Advanced prompt engineering techniques for agents |
 | `chain-of-thought` | Chain of Thought reasoning for multi-step problems |
 | `self-consistency` | Self-Consistency for more reliable reasoning |
+| `react` | ReAct (Reason + Act) framework for tool-using agents |
 
 ## Architecture
 
