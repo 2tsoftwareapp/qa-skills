@@ -14,32 +14,39 @@ Verify business logic and data at the API and database layers. This is usually f
 4. Make test data independent so tests can run in parallel.
 5. Cover both success and error paths at the API level.
 
+## Bundled Scripts
+
+Executable tools live in `scripts/`:
+
+| Script | Purpose |
+|--------|---------|
+| `scripts/sql_query.py` | Run parameterized SQL |
+| `scripts/api_create_user.py` | Create user via API |
+| `scripts/api_delete_user.py` | Delete user via API |
+
+Install dependencies:
+```bash
+pip install -r scripts/requirements.txt
+```
+
+Example invocation:
+```bash
+python scripts/sql_query.py "SELECT id, email FROM users WHERE email = %s" '["test@example.com"]'
+python scripts/api_create_user.py '{"email":"test@example.com","password":"Pass123!"}'
+```
+
 ## Standard Flow
 1. Call the API to perform an action or create data.
 2. Query the database to confirm the expected state.
 3. Assert both the API response and the database result.
 4. Clean up via API (preferred) or SQL.
 
-## Example
-```typescript
-const user = await userApi.createUser({ email, password });
-
-const rows = await sql.query(
-  'SELECT status FROM users WHERE email = $1',
-  [user.email]
-);
-expect(rows[0].status).toBe('active');
-
-await userApi.deleteUser(user.id);
-```
-
-## Reflection Checklist (before finishing a test or helper)
+## Reflection Checklist
 - [ ] Is the same logic verified via API + SQL instead of UI where possible?
 - [ ] Are all queries parameterized?
 - [ ] Is data created and cleaned up independently?
 - [ ] Are both success and error cases covered?
 - [ ] Can this test run in parallel with others?
-- [ ] Is the SQL helper reusable?
 
 ## Anti-patterns
 - Hard-coded SQL with string concatenation
