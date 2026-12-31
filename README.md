@@ -8,8 +8,8 @@ Standard `.agents` package. Drop it into any agent that supports Agent Skills.
 
 ```
 ├── .agents/
-│   ├── skills/          # All skills
-│   └── tools/           # Shared executable tools
+│   ├── skills/          # All skills (self-contained)
+│   └── tools/           # High-level common tools only
 ├── automation/         # Reference Playwright framework example
 ├── docs/               # Extra notes
 └── README.md
@@ -21,12 +21,10 @@ Standard `.agents` package. Drop it into any agent that supports Agent Skills.
 # Project
 mkdir -p .agents/skills
 cp -r .agents/skills/* /path/to/your/project/.agents/skills/
-cp -r .agents/tools /path/to/your/project/.agents/
 
 # Or global (Codex example)
 mkdir -p ~/.agents/skills
 cp -r .agents/skills/* ~/.agents/skills/
-cp -r .agents/tools ~/.agents/
 ```
 
 Start with the **`qa-automation`** skill.
@@ -37,21 +35,13 @@ Start with the **`qa-automation`** skill.
 |-------|----------------|
 | `qa-automation` | Main framework: principles, pyramid, workflow, structure |
 | `pom-framework` | Clean Page Object Model |
-| `api-sql-testing` | API + SQL verification |
+| `api-sql-testing` | API + SQL verification + bundled scripts |
 | `test-pyramid` | Coverage strategy and decision matrix |
 | `daily-qa-tasks` | Senior daily workflow |
 | `parameterized-queries` | Safe SQL patterns |
 | `injection-prevention` | SQL and NoSQL injection defense |
 | `tool-stack` | Language and tool selection |
 | `90-day-roadmap` | 90-day learning path |
-
-## Tools
-
-Located in `.agents/tools/`:
-
-- `sql_query.py`
-- `api_create_user.py`
-- `api_delete_user.py`
 
 ## Reference Example
 
