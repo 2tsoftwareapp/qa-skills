@@ -1,4 +1,4 @@
-<!-- qa-skills blind-review 2.6.0 -->
+<!-- qa-skills blind-review 2.7.0 -->
 # Blind review
 
 Every review of test cases is blind, whether a sub-agent, a new session, a colleague or you do it. Blind means the reviewer writes what should be tested from the source alone, before seeing the cases or the author's reasoning.

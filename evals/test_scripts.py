@@ -73,6 +73,44 @@ class TestScripts(unittest.TestCase):
         self.assertNotEqual(run("qa-setup-project", "init_workspace.py", "a", "--root", self.dir,
                                 "--qa-folder", "../out").returncode, 0)
 
+    def test_setup_without_feature_then_check_reports_gaps(self):
+        self.put("App.csproj", '<PackageReference Include="xunit" />')
+        self.put(".github/workflows/ci.yml", "on: push")
+        self.put("docs/login testcases.xlsx", "")
+        self.put(".env.example", "JIRA_URL=\ndb=")
+        self.put("docker-compose.yml", "image: mariadb")
+        found = json.loads(run("qa-setup-project", "detect_project.py", self.dir).stdout)
+        self.assertEqual((found["languages"], found["test_tools"], found["databases"], found["trackers"]),
+                         (["csharp"], ["xunit"], ["mariadb"], ["jira"]))
+        self.assertEqual((found["ci_files"], found["case_files"]),
+                         ([".github/workflows/ci.yml"], ["docs/login testcases.xlsx"]))
+        self.assertEqual(run("qa-setup-project", "init_workspace.py", "--root", self.dir).returncode, 0)
+        self.assertFalse((self.dir / "qa" / "features").exists())
+        self.put("qa/templates/bug-report.md", "<!-- qa-skills bug-report 1.0.0 -->\n# title\n")
+        self.put("qa/templates/nonsense.md", "x")
+        out = run("qa-setup-project", "check_setup.py", self.dir)
+        self.assertEqual(out.returncode, 1)
+        for part in ("'Bug tracker' is not filled", "keep '- Severity:'", "copied from 1.0.0", "nonsense.md: no built-in"):
+            self.assertIn(part, out.stdout)
+
+    def test_setup_check_accepts_real_answers_and_unmodified_templates(self):
+        self.put("requirements.txt", "pytest\npsycopg\npymongo\n")
+        self.assertEqual(run("qa-setup-project", "init_workspace.py", "--root", self.dir).returncode, 0)
+        profile = self.dir / "qa" / "profile.md"
+        answers = {"App types": "web, api", "Database type": "postgres, mongodb", "Test framework": "unknown",
+                   "Test types": "smoke | regression"}
+        lines = profile.read_text(encoding="utf-8").split("\n")
+        for i, line in enumerate(lines):
+            if line.startswith("- "):
+                name = line[2:].split(":")[0]
+                lines[i] = f"- {name}: {answers.get(name, 'qa/' if name == 'QA folder' else 'unknown')}"
+        profile.write_text("\n".join(lines), encoding="utf-8")
+        for name in ("testcases.md", "analysis.md", "execution-log.md", "bug-report.md"):
+            source = next(ROOT.glob(f"skills/*/assets/{name}"))
+            self.put(f"qa/templates/{name}", source.read_text(encoding="utf-8"))
+        out = run("qa-setup-project", "check_setup.py", self.dir)
+        self.assertEqual((out.returncode, out.stdout.strip()), (0, "ok: profile and templates are current"))
+
     def test_testcase_table_keeps_bad_ids_and_refuses_extra_cells(self):
         typo = self.put("t.md", CASES + "| TC_LOGIN_004 | x | low | api | | 1. x | HTTP 200 | new |\n")
         result = run("qa-write-test-cases", "check_testcases.py", typo)

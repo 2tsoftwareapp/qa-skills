@@ -45,7 +45,7 @@ flowchart LR
   class OUT out
 ```
 
-Design: [docs/architecture.md](docs/architecture.md). Changes: [CHANGELOG.md](CHANGELOG.md), current version 2.6.0.
+Design: [docs/architecture.md](docs/architecture.md). Changes: [CHANGELOG.md](CHANGELOG.md), current version 2.7.0.
 
 ## 📦 Install
 
@@ -73,7 +73,7 @@ mkdir -p ~/.claude/skills ~/.claude/tools && cp -r skills/* ~/.claude/skills/ &&
 
 ## 🚀 Use
 
-Open any project and ask your agent: "set up QA for this project" (`qa-setup-project`). Then put a spec in the feature's `1-input/` folder and ask for test cases.
+Open any project and ask your agent: "set up QA for this project" (`qa-setup-project`). It asks step by step, recommends answers from what it finds, and shows a preview before writing. Then put a spec in the feature's `1-input/` folder and ask for test cases.
 
 | Daily task | Skill | Template | Output |
 |---|---|---|---|
@@ -112,6 +112,7 @@ Open any project and ask your agent: "set up QA for this project" (`qa-setup-pro
 ```text
 qa/
 ├── profile.md
+├── templates/   # optional: your own version of a built-in template
 ├── shared/{data,sql,reports}/
 └── features/<feature>/
     ├── 1-input/     # spec, ticket, screenshots

@@ -82,6 +82,7 @@ flowchart TB
 
 | Script | Skill | Does |
 |---|---|---|
+| check_setup.py | setup | profile gaps and team template problems, read-only |
 | detect_project.py | setup | stack, test tools, database, env names (never values) |
 | init_workspace.py | setup | folders, profile, ignore rules |
 | check_testcases.py | write cases | duplicate IDs, empty or vague expected results |
@@ -149,6 +150,11 @@ PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle, MongoDB (find and aggreg
 ## Checks
 
 `python3 evals/check.py` (structure), `python3 -m unittest discover -s evals -p 'test_*.py'` (scripts), `evals/triggers.json` (skill selection prompts).
+
+## Project fit
+
+- Setup is a question flow: the tester picks answers, the agent runs the scripts.
+- `qa/profile.md` is the only configuration; `qa/templates/<name>` overrides a built-in template.
 
 ## Review and methods
 

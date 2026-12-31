@@ -1,4 +1,4 @@
-<!-- qa-skills testcases 2.6.0 -->
+<!-- qa-skills testcases 2.7.0 -->
 # <Feature> test cases
 
 | ID | Title | Priority | Layer | Preconditions and data | Steps | Expected result | Status |

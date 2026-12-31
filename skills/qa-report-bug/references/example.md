@@ -1,4 +1,4 @@
-<!-- qa-skills example 2.6.0 -->
+<!-- qa-skills example 2.7.0 -->
 # Example: bug report
 
 ```markdown

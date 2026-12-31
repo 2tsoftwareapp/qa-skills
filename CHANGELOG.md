@@ -6,6 +6,20 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semanti
 
 One version covers the whole plugin: manifests, the 8 skills, their scripts, templates and references.
 
+## [2.7.0] - 2026-12-31 🧩
+
+### ✨ Added
+- Setup asks the tester step by step, with recommendations from what was detected.
+- Team templates in `qa/templates/` replace the built-in ones; `check_setup.py` reports missing profile fields, mismatches and broken templates, and notes templates copied from an older version.
+- Guides for mobile, accessibility, and compatibility and i18n testing.
+
+### ♻️ Changed
+- The profile records app types, test types, CI and the bug tracker.
+- The workspace can be set up before any feature exists.
+
+### 🐛 Fixed
+- Detection covers .NET, CI files and Makefile, and reports `mssql` and `mariadb` like the profile.
+
 ## [2.6.0] - 2026-12-31 🔍
 
 ### ✨ Added

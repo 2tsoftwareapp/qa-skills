@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""Create the QA folders for a feature and add ignore rules. Safe to run again."""
+"""Create the QA folders, the profile and ignore rules, plus one feature when named. Safe to run again."""
 import argparse
 import re
 import sys
 from pathlib import Path
 
-VERSION = "2.6.0"
+VERSION = "2.7.0"
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 FEATURE_DIRS = ["1-input", "2-process/data", "2-process/sql", "2-process/sessions",
                 "3-output/reports", "3-output/bugs", "3-output/evidence"]
 
 
 def init(root, feature, folder="qa"):
-    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", feature):
+    if feature is not None and not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", feature):
         raise ValueError("feature must be lowercase words joined by hyphens")
     folder = folder.strip("/")
     qa = (root / folder).resolve()
     if not folder or not qa.is_relative_to(root.resolve()):
         raise ValueError("QA folder must be inside the repository")
     created = []
-    wanted = [qa / "features" / feature / d for d in FEATURE_DIRS]
+    wanted = [qa / "features" / feature / d for d in FEATURE_DIRS] if feature else []
     wanted += [qa / "shared" / d for d in ("data", "sql", "reports")]
     for path in wanted:
         if not path.exists():
@@ -47,7 +47,7 @@ def main():
         stream.reconfigure(encoding="utf-8")  # Windows defaults cannot print Vietnamese
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--version", action="version", version=VERSION)
-    ap.add_argument("feature")
+    ap.add_argument("feature", nargs="?", help="first feature; leave out to set up the project only")
     ap.add_argument("--root", default=".")
     ap.add_argument("--qa-folder", default="qa")
     a = ap.parse_args()

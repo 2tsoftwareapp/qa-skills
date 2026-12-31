@@ -1,7 +1,7 @@
 """Mask secrets and personal data in text. Shared by the evidence, API, HAR and bug scripts."""
 import re
 
-VERSION = "2.6.0"
+VERSION = "2.7.0"
 
 SECRET_KEY = r"(?:authorization|cookie|set-cookie|password|passwd|pwd|secret|token|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|session(?:[_-]?id)?)"
 

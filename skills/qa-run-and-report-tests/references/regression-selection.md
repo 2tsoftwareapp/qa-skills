@@ -1,4 +1,4 @@
-<!-- qa-skills regression-selection 2.6.0 -->
+<!-- qa-skills regression-selection 2.7.0 -->
 # Choosing regression cases
 
 1. List what changed: tickets, commits or release notes.

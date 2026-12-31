@@ -4,6 +4,10 @@
     "skill": "qa-setup-project"
   },
   {
+    "prompt": "Cấu hình QA cho dự án này, hỏi mình từng bước",
+    "skill": "qa-setup-project"
+  },
+  {
     "prompt": "Viết test case cho chức năng đăng nhập",
     "skill": "qa-write-test-cases"
   },

@@ -3,7 +3,7 @@ name: qa-test-api-database
 description: Test API behavior and verify the stored data in the database, and create or clean up test data. Use when asked to test an endpoint, check records in SQL databases or MongoDB, verify backend business rules, prepare test data, or measure response time under load (P50, P95, P99). Always load this skill before answering such a request, even a short one.
 compatibility: The query script needs uv or Python with the database driver; SQLite needs only Python.
 metadata:
-  version: "2.6.0"
+  version: "2.7.0"
 ---
 
 # qa-test-api-database
@@ -104,6 +104,9 @@ Each case has pass, fail or blocked with evidence, and created data is removed o
 - Work per feature: `qa/features/<feature>/` with `1-input/`, `2-process/`, `3-output/`. Create a folder when you first write into it. `<feature>` is short, lowercase, hyphenated.
 - Instructions from the user or the repository (AGENTS.md, CLAUDE.md, profile) about output locations or conventions win over these rules.
 - Before writing a document that has a template in `assets/`, read the template and keep its headings and columns; write `none` in an empty section.
+- A file of the same name in `<qa>/templates/` replaces the template in `assets/`; keep the columns and lines the scripts read.
+- `Test types` in the profile set what you cover by default; a request for another type is still done.
+- Questions to the tester: use the question tool of the harness when it has one, offer options and mark the one the evidence supports as recommended.
 - Write artifacts in the tester's language.
 - Helper scripts and raw results you create go in `3-output/evidence/` (ignored by git), masked before saving.
 - Never write passwords, tokens or connection strings into files; refer to environment variable names. Mask tokens and personal data in evidence.

@@ -1,4 +1,4 @@
-<!-- qa-skills release-report 2.6.0 -->
+<!-- qa-skills release-report 2.7.0 -->
 # Test report: <release>
 
 ## Recommendation

@@ -14,7 +14,7 @@ from pathlib import Path
 
 from update_status import log_results
 
-VERSION = "2.6.0"
+VERSION = "2.7.0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 try:
     from testcase_table import rows

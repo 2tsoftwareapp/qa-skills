@@ -1,4 +1,4 @@
-<!-- qa-skills test-methods 2.6.0 -->
+<!-- qa-skills test-methods 2.7.0 -->
 # Test methods
 
 ## By what the tester can see
