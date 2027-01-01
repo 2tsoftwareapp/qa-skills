@@ -5,7 +5,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "2.8.0"
+VERSION = "2.9.0"
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 FEATURE_DIRS = ["1-input", "2-process/data", "2-process/sql", "2-process/sessions",
                 "3-output/reports", "3-output/bugs", "3-output/evidence"]

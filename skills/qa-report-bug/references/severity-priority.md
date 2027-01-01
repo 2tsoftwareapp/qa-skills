@@ -1,4 +1,4 @@
-<!-- qa-skills severity-priority 2.8.0 -->
+<!-- qa-skills severity-priority 2.9.0 -->
 # Severity and priority
 
 Severity is the effect on users. Priority is how soon to fix. The tester proposes, the team decides.

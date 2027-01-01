@@ -6,7 +6,7 @@ import sys
 import uuid
 
 
-VERSION = "2.8.0"
+VERSION = "2.9.0"
 
 
 def text_values(low, high):

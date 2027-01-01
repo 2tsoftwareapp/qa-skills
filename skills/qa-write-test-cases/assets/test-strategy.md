@@ -1,4 +1,4 @@
-<!-- qa-skills test-strategy 2.8.0 -->
+<!-- qa-skills test-strategy 2.9.0 -->
 # Test strategy: <product>
 
 ## Document control

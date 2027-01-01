@@ -3,7 +3,7 @@ name: qa-test-api-database
 description: Test API behavior and verify the stored data in the database, and create or clean up test data. Use when asked to test an endpoint, check records in SQL databases or MongoDB, verify backend business rules, prepare test data, write a performance or load test report (k6, JMeter, Gatling, Locust results), or measure response time under load (P50, P95, P99). Always load this skill before answering such a request, even a short one.
 compatibility: The query script needs uv or Python with the database driver; SQLite needs only Python.
 metadata:
-  version: "2.8.0"
+  version: "2.9.0"
 ---
 
 # qa-test-api-database

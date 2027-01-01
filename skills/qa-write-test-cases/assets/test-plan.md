@@ -1,4 +1,4 @@
-<!-- qa-skills test-plan 2.8.0 -->
+<!-- qa-skills test-plan 2.9.0 -->
 # Test plan: <release or sprint>
 
 ## Document control

@@ -1,4 +1,4 @@
-<!-- qa-skills sql-cookbook 2.8.0 -->
+<!-- qa-skills sql-cookbook 2.9.0 -->
 # SQL verification queries
 
 Replace names with the real schema. One statement per verify file.

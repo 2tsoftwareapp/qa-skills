@@ -2,7 +2,7 @@
 name: qa-report-bug
 description: Investigate a defect and write a reproducible bug report with evidence and severity, and create the Redmine or Jira issue on request. Use when something fails, behaves unexpectedly or differs from the spec, or when asked to write, improve or triage a bug report, read a browser HAR file, or send a bug to the tracker. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.8.0"
+  version: "2.9.0"
 ---
 
 # qa-report-bug

@@ -1,4 +1,4 @@
-<!-- qa-skills glossary 2.8.0 -->
+<!-- qa-skills glossary 2.9.0 -->
 # QA glossary
 
 Shared by every QA document of this project. The team may change the meanings; keep the values, scripts read them.

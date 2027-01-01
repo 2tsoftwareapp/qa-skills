@@ -1,4 +1,4 @@
-<!-- qa-skills example 2.8.0 -->
+<!-- qa-skills example 2.9.0 -->
 # Example: one next step
 
 Tester: manual, 3 hours a week, verifies new users by clicking through an admin screen (about 10 minutes, daily).

@@ -1,4 +1,4 @@
-<!-- qa-skills compatibility-i18n 2.8.0 -->
+<!-- qa-skills compatibility-i18n 2.9.0 -->
 # Compatibility and internationalization
 
 ## Compatibility

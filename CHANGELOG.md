@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semanti
 
 One version covers the whole plugin: manifests, the 8 skills, their scripts, templates and references.
 
-## [Unreleased]
+## [2.9.0] - 2027-01-02 📊
 
 ### ✨ Added
 - `tools/qa/convert_table.py`: tables of any Markdown, JSON, CSV or TSV file to Excel (one sheet per table) and the other export formats.
@@ -156,6 +156,7 @@ One version covers the whole plugin: manifests, the 8 skills, their scripts, tem
 
 - First set of topic skills.
 
+[2.9.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.8.0...v2.9.0
 [2.8.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.7.0...v2.8.0
 [2.7.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.5.0...v2.6.0

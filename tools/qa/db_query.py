@@ -16,7 +16,7 @@ from urllib.parse import unquote, urlsplit
 
 from write_table import check_drop, redact, write
 
-VERSION = "2.8.0"
+VERSION = "2.9.0"
 READ_WORDS = ("select", "with", "show", "explain", "describe")
 
 

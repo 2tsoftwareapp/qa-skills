@@ -13,7 +13,7 @@ from pathlib import Path
 from masking import mask
 from write_table import FORMATS, check_drop, redact, write, write_sheets
 
-VERSION = "2.8.0"
+VERSION = "2.9.0"
 
 
 def markdown_tables(source, name):

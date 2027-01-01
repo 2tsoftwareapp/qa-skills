@@ -10,7 +10,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-VERSION = "2.8.0"
+VERSION = "2.9.0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 try:
     from read_document import markdown_tables
