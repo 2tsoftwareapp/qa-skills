@@ -42,6 +42,7 @@ Do not use for:
 6. Classify each failure with [references/failure-triage.md](references/failure-triage.md). Never weaken or skip a test to make it pass.
 7. Before a report, take the numbers from the script instead of counting:
    `python3 <skill-dir>/scripts/report_stats.py qa --date <yyyy-mm-dd>` (`--out status.xlsx` with `uv run`; also csv, tsv, json, md, docx).
+   Excel of any other table (bug list, matrix, report, JSON or CSV data): `uv run <skill-dir>/../../tools/qa/convert_table.py <file> --out <name>.xlsx` (one sheet per Markdown table; `--table N`). Secrets and personal data are masked (`--no-mask` only when the user asks); `--drop <column>` leaves a column out. Names and addresses are not detected: drop them.
    Check that nothing is missing: `python3 <skill-dir>/scripts/trace_coverage.py qa/features/<feature> --tests <test folder>`.
 8. Daily report: `3-output/reports/<yyyy-mm-dd>-daily.md` (several features: `qa/shared/reports/`) from [assets/report.md](assets/report.md). Count only work of that date.
 9. Release report: `qa/shared/reports/release-<name>.md` from [assets/release-report.md](assets/release-report.md), with a recommendation and what was not tested.

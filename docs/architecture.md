@@ -113,6 +113,7 @@ flowchart TB
 | http_safe.py | shared (tools/qa) | HTTP without redirects |
 | read_document.py | shared (tools/qa) | any supported file to Markdown or JSON |
 | write_table.py | shared (tools/qa) | one table to any output format |
+| convert_table.py | shared (tools/qa) | tables of a Markdown, JSON or CSV file to Excel and the other formats |
 | make_test_data.py | API/DB | boundary and unique values |
 | api_check.py | API/DB | run JSON checks, masked transcript |
 | db_query.py | shared (tools/qa) | one read-only query |

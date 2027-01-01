@@ -16,26 +16,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 try:
     from read_document import ReadError, read
     from testcase_table import rows
-    from write_table import safe, write
+    from write_table import check_drop, redact, safe, write
 except ImportError:
     sys.exit("shared tools not found: install the tools/qa folder next to the skills folder")
 
 
-def load(sources):
+def load(sources, drop=(), masked=False):
     cases = [c for s in sources for c in rows(s)]
     if not cases:
         raise ValueError("no test case rows found")
     header = list(dict.fromkeys(name for c in cases for name in c))
-    return header, [{h: c.get(h, "").replace("<br>", "\n") for h in header} for c in cases]
+    check_drop(drop, [header])
+    values = [[c.get(h, "").replace("<br>", "\n") for h in header] for c in cases]
+    header, values, _ = redact(header, values, drop, masked)
+    return header, [dict(zip(header, row)) for row in values]
 
 
-def export(sources, target):
-    header, cases = load(sources)
+def export(sources, target, drop=(), masked=False):
+    header, cases = load(sources, drop, masked)
     write(target, header, [[c[h] for h in header] for c in cases], "Test cases")
     return len(cases)
 
 
-def fill_template(sources, template, target, sheet_name=None, mapping=None):
+def fill_template(sources, template, target, sheet_name=None, mapping=None, drop=(), masked=False):
     """Write the cases into a copy of the team's workbook, under its own header. Returns notes."""
     from copy import copy
 
@@ -46,7 +49,7 @@ def fill_template(sources, template, target, sheet_name=None, mapping=None):
         raise ValueError("the output must not replace the template")
     if target.suffix.lower() != template.suffix.lower() or target.suffix.lower() not in (".xlsx", ".xlsm"):
         raise ValueError("template and output must both be .xlsx or both .xlsm")
-    header, cases = load(sources)
+    header, cases = load(sources, drop, masked)
     known = {alias: field for field, aliases in ALIASES.items() for alias in aliases}
     known.update(mapping or {})
     for table in read(template, sheet_name)["tables"]:
@@ -104,14 +107,16 @@ def main():
     ap.add_argument("--template", help="team workbook (.xlsx, .xlsm) to fill")
     ap.add_argument("--sheet", help="sheet of the template")
     ap.add_argument("--map", action="append", default=[], metavar="COLUMN=FIELD")
+    ap.add_argument("--mask", action="store_true", help="hide passwords, tokens, emails, phones and cards")
+    ap.add_argument("--drop", action="append", default=[], metavar="COLUMN", help="leave this column out")
     a = ap.parse_args()
     try:
         if a.template:
             mapping = {normal(k): v for k, _, v in (m.partition("=") for m in a.map)}
-            notes = fill_template(a.files, a.template, a.out, a.sheet, mapping)
+            notes = fill_template(a.files, a.template, a.out, a.sheet, mapping, a.drop, a.mask)
             print("\n".join([f"template filled -> {a.out}", *notes]))
         else:
-            print(f"{export(a.files, a.out)} cases -> {a.out}")
+            print(f"{export(a.files, a.out, a.drop, a.mask)} cases -> {a.out}")
     except (ValueError, OSError, ReadError) as e:
         sys.exit(str(e))
     except ImportError:

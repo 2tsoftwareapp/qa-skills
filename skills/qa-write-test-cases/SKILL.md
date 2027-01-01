@@ -44,7 +44,7 @@ Do not use for:
    `python3 <skill-dir>/scripts/check_testcases.py qa/features/<feature>/2-process/testcases.md`
 8. Fill the Coverage table of the analysis: every rule has a case or a question.
 9. Review the cases blind. When the harness can start sub-agents, delegate phase 1 and phase 2 to a new one; review yourself only when it cannot. Follow [references/blind-review.md](references/blind-review.md), and record it in `2-process/review.md` from [assets/review.md](assets/review.md). Asked only to review existing cases: skip steps 1 to 8 except reading the source, and do not open or import the cases before phase 1 is saved.
-10. File wanted: `uv run <skill-dir>/scripts/export_testcases.py <testcases.md> --out <feature>.xlsx`. Also `.docx`, `.pdf`; `.csv`, `.tsv`, `.json`, `.md` work with `python3`.
+10. File wanted: `uv run <skill-dir>/scripts/export_testcases.py <testcases.md> --out <feature>.xlsx`. Also `.docx`, `.pdf`; `.csv`, `.tsv`, `.json`, `.md` work with `python3`. For readers outside the team add `--mask` (secrets, emails, phones, cards) and `--drop <column>`.
    The team or customer has its own Excel layout: add `--template <team.xlsx>` (`--sheet`, `--map "Column=Field"`), then report the columns it says were left or not placed. Put it in `3-output/reports/`.
 11. Planning a sprint or release instead of one feature: write `qa/shared/reports/test-plan-<name>.md` from [assets/test-plan.md](assets/test-plan.md).
 12. The approach for the whole product (test strategy): `qa/shared/reports/test-strategy.md` from [assets/test-strategy.md](assets/test-strategy.md); plans refer to it instead of repeating it.

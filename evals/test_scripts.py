@@ -682,6 +682,55 @@ class TestScripts(unittest.TestCase):
         self.assertEqual([c["ID"] for c in cases], ["TC-A-001", "TC-A-002"])
         self.assertEqual(ignored, ["Sheet2 (2 rows): no test case header"])
 
+    def test_convert_table_reads_markdown_json_and_csv(self):
+        md = self.put("bugs.md", "# Open\n\n| ID | Note |\n|---|---|\n| B-1 | a \\| b<br>c |\n\n"
+                      "```\n| not | a table |\n|---|---|\n```\n\n## Closed\n\n| ID |\n|:---|\n| B-2 |\n")
+        out = self.dir / "one.json"
+        self.assertEqual(run(None, "convert_table.py", md, "--out", out, "--table", 1).returncode, 0)
+        self.assertEqual(json.loads(out.read_text(encoding="utf-8")), [{"ID": "B-1", "Note": "a | b\nc"}])
+        several = run(None, "convert_table.py", md, "--out", out)
+        self.assertEqual(several.returncode, 1)
+        self.assertIn("1 Open, 2 Closed", several.stderr)
+        data = self.put("r.json", '{"total": 1, "items": [{"id": 1}, {"tags": ["x"]}]}')
+        out = self.dir / "r.csv"
+        self.assertEqual(run(None, "convert_table.py", data, "--out", out).returncode, 0)
+        self.assertEqual(out.read_text(encoding="utf-8-sig").splitlines(), ["id,tags", '1,', ',"[""x""]"'])
+        out = self.dir / "c.md"
+        self.assertEqual(run(None, "convert_table.py", self.put("c.csv", "a,b\n1\n"), "--out", out).returncode, 0)
+        self.assertIn("| 1 |  |", out.read_text(encoding="utf-8"))
+        self.assertEqual(run(None, "convert_table.py", self.put("e.md", "no table"), "--out", out).returncode, 1)
+
+    @unittest.skipUnless(LIBS, WITH)
+    def test_convert_table_makes_one_sheet_per_table(self):
+        from openpyxl import load_workbook
+        md = self.put("t.md", "## A/B\n| x |\n|---|\n| =1 |\n\n## A/B\n| y |\n|---|\n| 2 |\n")
+        out = self.dir / "t.xlsx"
+        self.assertEqual(run(None, "convert_table.py", md, "--out", out).returncode, 0)
+        book = load_workbook(out)
+        self.assertEqual(book.sheetnames, ["A B", "A B1"])
+        self.assertEqual(book["A B"]["A2"].value, "'=1")
+
+    def test_exports_mask_and_drop_sensitive_columns(self):
+        data = self.put("u.json", '[{"user": "an@example.com", "Password": "hunter", "note": "token=abc123", "n": 5}]')
+        out = self.dir / "u.out.json"
+        result = run(None, "convert_table.py", data, "--out", out, "--drop", "n")
+        self.assertIn("3 values masked", result.stdout)
+        self.assertEqual(json.loads(out.read_text(encoding="utf-8")),
+                         [{"user": "a***@example.com", "Password": "***", "note": "token=***"}])
+        run(None, "convert_table.py", data, "--out", out, "--no-mask")
+        self.assertIn("hunter", out.read_text(encoding="utf-8"))
+        typo = run(None, "convert_table.py", data, "--out", self.dir / "x.json", "--drop", "passwrd")
+        self.assertEqual(typo.returncode, 1)
+        self.assertFalse((self.dir / "x.json").exists())
+        cases = self.put("c.md", CASES.replace("| user | 1. Gọi API", "| an@example.com | 1. Gọi API"))
+        out = self.dir / "c.csv"
+        run("qa-write-test-cases", "export_testcases.py", cases, "--out", out)
+        self.assertIn("an@example.com", out.read_text(encoding="utf-8-sig"))
+        run("qa-write-test-cases", "export_testcases.py", cases, "--out", out, "--mask", "--drop", "Status")
+        text = out.read_text(encoding="utf-8-sig")
+        self.assertIn("a***@example.com", text)
+        self.assertNotIn("automated", text)
+
     def test_mongo_queries_cannot_write(self):
         from db_query import check_mongo
 

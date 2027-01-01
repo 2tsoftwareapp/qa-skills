@@ -6,6 +6,15 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semanti
 
 One version covers the whole plugin: manifests, the 8 skills, their scripts, templates and references.
 
+## [Unreleased]
+
+### ✨ Added
+- `tools/qa/convert_table.py`: tables of any Markdown, JSON, CSV or TSV file to Excel (one sheet per table) and the other export formats.
+- `--drop <column>` leaves a column out of an export (`convert_table.py`, `db_query.py --out`, `export_testcases.py`); `export_testcases.py --mask` hides sensitive values.
+
+### ♻️ Changed
+- `db_query.py --out` masks secrets and personal data in the saved file; `--no-mask` keeps them.
+
 ## [2.8.0] - 2027-01-01 📋
 
 ### ✨ Added

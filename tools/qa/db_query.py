@@ -14,7 +14,7 @@ import re
 import sys
 from urllib.parse import unquote, urlsplit
 
-from write_table import write
+from write_table import check_drop, redact, write
 
 VERSION = "2.8.0"
 READ_WORDS = ("select", "with", "show", "explain", "describe")
@@ -183,6 +183,8 @@ def main():
     ap.add_argument("--params", default="[]", help="JSON array")
     ap.add_argument("--limit", type=int, default=100)
     ap.add_argument("--out", help="save the rows as csv, tsv, json, md, xlsx or docx")
+    ap.add_argument("--drop", action="append", default=[], metavar="COLUMN", help="leave this column out of --out")
+    ap.add_argument("--no-mask", action="store_true", help="keep secrets and personal data in --out")
     a = ap.parse_args()
     try:
         if bool(a.sql) == bool(a.file):
@@ -203,8 +205,11 @@ def main():
             result = run(url, sql, json.loads(a.params), a.limit)
         if a.out:
             header = result["columns"]
-            write(a.out, header, [[r[h] for h in header] for r in result["rows"]], "Query result")
-            result = {"saved": a.out, "rows": len(result["rows"]), "truncated": result["truncated"]}
+            check_drop(a.drop, [header])
+            header, rows, hidden = redact(header, [[r[h] for h in header] for r in result["rows"]], a.drop,
+                                          not a.no_mask)
+            write(a.out, header, rows, "Query result")
+            result = {"saved": a.out, "rows": len(rows), "masked": hidden, "truncated": result["truncated"]}
         print(json.dumps(result, default=str, ensure_ascii=False))
     except Exception as e:  # CLI boundary: report as JSON, without the connection URL
         msg = str(e)

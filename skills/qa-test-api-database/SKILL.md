@@ -57,7 +57,7 @@ uv run <skill-dir>/../../tools/qa/db_query.py --url-env DATABASE_URL --file qa/f
 ```
 
 - `--url-env` is the **name** of the variable holding the URL. Never put the URL on the command line.
-- `--out result.xlsx` saves the rows (also csv, tsv, json, md, docx).
+- `--out result.xlsx` saves the rows (also csv, tsv, json, md, docx), with secrets and personal data masked (`--no-mask` only when the user asks); `--drop <column>` leaves a column out.
 
 | Database | URL | Command | Placeholder |
 |---|---|---|---|

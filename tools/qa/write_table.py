@@ -1,8 +1,11 @@
-"""Write one table as csv, tsv, json, md, xlsx or docx. Shared by the export and query scripts."""
+"""Write one table as csv, tsv, json, md, xlsx or docx. Shared by the export, query and convert scripts."""
 import csv
 import json
 import os
+import re
 from pathlib import Path
+
+from masking import mask
 
 VERSION = "2.8.0"
 FORMATS = (".csv", ".tsv", ".json", ".md", ".xlsx", ".docx", ".pdf")
@@ -30,6 +33,35 @@ def safe(value):
 
 def text(value):
     return "" if value is None else str(plain(value))
+
+
+# A column with one of these names is hidden whole: a bare value like "hunter2" matches no text pattern.
+SECRET_COLUMN = re.compile(r"(password|passwd|pwd|mật khẩu|secret|token|api[_ -]?key|authorization|cookie|"
+                           r"session[_ -]?id|cvv|otp|card[_ -]?number|ssn|cccd|cmnd)([_ -]?hash)?$", re.I)
+
+
+def redact(header, rows, drop=(), masked=True):
+    """Remove the columns named in drop and mask sensitive values. Returns (header, rows, cells masked)."""
+    unwanted = {name.strip().casefold() for name in drop}
+    keep = [i for i, name in enumerate(header) if text(name).strip().casefold() not in unwanted]
+    count, result = 0, []
+    for row in rows:
+        cells = [row[i] for i in keep]
+        for j, i in enumerate(keep if masked else []):
+            value = text(cells[j])
+            hidden = "***" if value and SECRET_COLUMN.search(text(header[i]).strip()) else mask(value)
+            if hidden != value:
+                cells[j], count = hidden, count + 1
+        result.append(cells)
+    return [header[i] for i in keep], result, count
+
+
+def check_drop(drop, headers):
+    """A mistyped column name must not leave the column in the file."""
+    names = {text(name).strip().casefold() for header in headers for name in header}
+    unknown = [name for name in drop if name.strip().casefold() not in names]
+    if unknown:
+        raise ValueError(f"--drop: no column {', '.join(unknown)}")
 
 
 def write(target, header, rows, title="Data"):
@@ -60,23 +92,30 @@ def write(target, header, rows, title="Data"):
 
 
 def write_xlsx(target, header, rows, title):
+    write_sheets(target, [(title, header, rows)])
+
+
+def write_sheets(target, tables):
+    """One sheet per (title, header, rows)."""
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font
     from openpyxl.utils import get_column_letter
 
     book = Workbook()
-    sheet = book.active
-    sheet.title = title[:31]
-    for row in [header, *rows]:
-        sheet.append([safe(v) for v in row])
-    for i, name in enumerate(header, 1):
-        longest = max(len(text(row[i - 1])) for row in [header, *rows])
-        sheet.column_dimensions[get_column_letter(i)].width = max(len(name) + 2, min(longest + 2, 45))
-    for row in sheet.iter_rows():
-        for cell in row:
-            cell.alignment = Alignment(wrap_text=True, vertical="top")
-            cell.font = Font(bold=cell.row == 1)
-    sheet.freeze_panes = "B2"
+    book.remove(book.active)
+    for title, header, rows in tables:
+        # Excel sheet names: 31 characters, none of []:*?/\\ and room for openpyxl's duplicate number.
+        sheet = book.create_sheet(re.sub(r"[\[\]:*?/\\]", " ", title)[:28])
+        for row in [header, *rows]:
+            sheet.append([safe(v) for v in row])
+        for i, name in enumerate(header, 1):
+            longest = max(len(text(row[i - 1])) for row in [header, *rows])
+            sheet.column_dimensions[get_column_letter(i)].width = max(len(text(name)) + 2, min(longest + 2, 45))
+        for row in sheet.iter_rows():
+            for cell in row:
+                cell.alignment = Alignment(wrap_text=True, vertical="top")
+                cell.font = Font(bold=cell.row == 1)
+        sheet.freeze_panes = "B2"
     book.save(target)
 
 
