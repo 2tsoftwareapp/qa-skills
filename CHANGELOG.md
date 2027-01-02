@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semanti
 
 One version covers the whole plugin: manifests, the 8 skills, their scripts, templates and references.
 
+## [Unreleased]
+
+### ✨ Added
+- Capture guides for web, API, mobile and desktop bugs in `qa-report-bug`, and an evidence table with time, device, account role and request ID in the bug report.
+- `record_session.py`: a browser the tester drives, saved as video, steps, console, failed requests and a masked HAR (needs Playwright).
+- `record_device.py`: screen and log of an Android device or iOS Simulator (Android not tried on a device yet).
+
+### ♻️ Changed
+- `send_bug.py` sends videos, traces and archives only with `--reviewed`, because they cannot be masked.
+
 ## [2.10.0] - 2027-01-02 ✍️
 
 ### ✨ Added

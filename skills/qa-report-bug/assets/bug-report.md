@@ -5,6 +5,9 @@
 - Priority suggestion: P1 | P2 | P3 | P4
 - Module:
 - Environment and build:
+- Device or browser:
+- Account role:
+- Request ID:
 - Reported by and date:
 - Test case / spec:
 - Reproducibility: always | sometimes (n/m) | not reproduced
@@ -23,6 +26,9 @@
 ## Actual
 
 ## Evidence
+| File | Kind | Time (with time zone) | Shows |
+|---|---|---|---|
+|  |  |  |  |
 
 ## Workaround
 <steps, or none known>

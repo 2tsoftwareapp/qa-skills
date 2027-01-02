@@ -111,6 +111,8 @@ flowchart TB
 | report_stats.py | run/report | counts for daily and release reports |
 | trace_coverage.py | run/report | rules without case, automated cases without test |
 | har_summary.py | report bug | failed and slow requests of a HAR file |
+| record_session.py | report bug | web reproduction as video, steps, console and requests |
+| record_device.py | report bug | screen and log of Android or iOS Simulator |
 | send_bug.py | report bug | Redmine or Jira issue, preview unless --send |
 | http_safe.py | shared (tools/qa) | HTTP without redirects |
 | read_document.py | shared (tools/qa) | any supported file to Markdown or JSON |

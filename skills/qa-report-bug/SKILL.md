@@ -1,6 +1,6 @@
 ---
 name: qa-report-bug
-description: Investigate a defect and write a reproducible bug report with evidence and severity, and create the Redmine or Jira issue on request. Use when something fails, behaves unexpectedly or differs from the spec, or when asked to write, improve or triage a bug report, read a browser HAR file, or send a bug to the tracker. Always load this skill before answering such a request, even a short one.
+description: Investigate a defect and capture video, logs and requests, write a reproducible bug report with severity, and create the Redmine or Jira issue on request. Use when something fails, behaves unexpectedly or differs from the spec, or when asked to write, improve or triage a bug report, read a browser HAR file, or send a bug to the tracker. Always load this skill before answering such a request, even a short one.
 metadata:
   version: "2.10.0"
 ---
@@ -29,7 +29,8 @@ Do not use for:
 ## Workflow
 
 1. Collect: what was done, expected (spec line or case ID), actual, environment and build, how often. Look in `2-process/sessions/` and `3-output/evidence/` first; ask at most three questions.
-2. Reproduce if you can, with the exact data.
+2. Reproduce if you can, with the exact data and a test account. Start recording before the first step and stop after the failure shows, as the guide of the app type says: [references/capture-web.md](references/capture-web.md), [references/capture-api.md](references/capture-api.md), [references/capture-mobile.md](references/capture-mobile.md), [references/capture-desktop.md](references/capture-desktop.md).
+   Recorders: `scripts/record_session.py` (web, the tester drives the browser) and `scripts/record_device.py` (Android, iOS Simulator). List every file in the Evidence table with its time.
 3. Narrow down with [references/investigation.md](references/investigation.md). Separate observed facts from suspected cause.
 4. Copy logs, responses or HAR files into evidence through the masker:
    `python3 <skill-dir>/../../tools/qa/mask_evidence.py <files> --out-dir qa/features/<feature>/3-output/evidence/`
@@ -41,7 +42,7 @@ Do not use for:
    `python3 <skill-dir>/scripts/har_summary.py <file.har> --out <evidence>/requests.md` (`--slow 2000`, `--all`).
 8. Do not send it to a tracker or chat unless the tester asks. Asked to create the Redmine or Jira issue, preview first:
    `python3 <skill-dir>/scripts/send_bug.py <bug.md> --to redmine --project <id> --url-env TRACKER_URL --token-env TRACKER_TOKEN`
-   (`--to jira`; Jira Cloud also `--user-env TRACKER_USER`; Redmine that renders Markdown: `--format markdown`). Show the preview, and add `--send` only after the tester confirms it. It refuses a report that was already sent. Attach evidence with `--attach <file>` (repeatable): text files are masked, images and other binary files are sent as they are, so attach the masked copies.
+   (`--to jira`; Jira Cloud also `--user-env TRACKER_USER`; Redmine that renders Markdown: `--format markdown`). Show the preview, and add `--send` only after the tester confirms it. It refuses a report that was already sent. Attach evidence with `--attach <file>` (repeatable): text files are masked, images and other binary files are sent as they are, so attach the masked copies. Videos, traces and archives cannot be masked: ask the tester to watch or open them, and add `--reviewed` only after they say so.
 9. Retest after a fix: repeat the steps plus neighboring values and record `3-output/bugs/<bug>-retest.md` from [assets/retest.md](assets/retest.md).
 
 See [references/example.md](references/example.md).
@@ -49,7 +50,7 @@ See [references/example.md](references/example.md).
 ## Output
 
 - `3-output/bugs/<yyyy-mm-dd>-<short-title>.md`
-- Files in `3-output/evidence/`
+- Files in `3-output/evidence/`: video, logs, steps, requests
 
 ## Example
 

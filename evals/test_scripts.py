@@ -584,6 +584,22 @@ class TestScripts(unittest.TestCase):
             self.assertIn(b"password: ***", body)
             self.assertNotIn(b"hunter22", body)
 
+    def test_send_bug_holds_unreviewed_recordings(self):
+        env = {"T_URL": "http://127.0.0.1:1", "T_KEY": "k"}
+        bug = self.put("a.md", "# Bug a\n")
+        video, shot = self.dir / "a.webm", self.dir / "a.png"
+        video.write_bytes(b"\x00video")
+        shot.write_bytes(b"\x89PNG\x00")
+        args = (bug, "--to", "redmine", "--project", "qa", "--url-env", "T_URL", "--token-env", "T_KEY")
+        preview = run("qa-report-bug", "send_bug.py", *args, "--attach", video, env=env)
+        self.assertIn("needs --reviewed", preview.stdout, preview.stderr)
+        held = run("qa-report-bug", "send_bug.py", *args, "--attach", video, "--send", env=env)
+        self.assertIn("cannot be masked", held.stderr)
+        # Images and reviewed recordings get as far as the (closed) tracker.
+        for extra in (("--attach", shot), ("--attach", video, "--reviewed")):
+            sent = run("qa-report-bug", "send_bug.py", *args, *extra, "--send", env=env)
+            self.assertNotIn("cannot be masked", sent.stderr)
+
     def test_api_check_form_files_raw_and_xml(self):
         seen = []
 
@@ -891,6 +907,124 @@ class InstallWritingSkill(unittest.TestCase):
             for name, digest in entry["files"].items():
                 self.assertTrue(name == "LICENSE" or name.endswith(".md"), name)
                 self.assertRegex(digest, r"^[0-9a-f]{64}$")
+
+
+def script(skill, name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "skills" / skill / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class RecordSession(unittest.TestCase):
+    def test_har_loses_cookies_and_passwords(self):
+        entry = {"request": {"cookies": [{"name": "sid", "value": "abc123"}],
+                             "postData": {"text": "user=a&password=hunter22"}},
+                 "response": {"cookies": []}}
+        text = script("qa-report-bug", "record_session").clean_har({"log": {"entries": [entry]}})
+        self.assertNotIn("abc123", text)
+        self.assertNotIn("hunter22", text)
+
+    @unittest.skipUnless(importlib.util.find_spec("playwright"), "run with: uv run --with playwright")
+    def test_records_steps_console_requests_and_video(self):
+        tool = script("qa-report-bug", "record_session")
+        page = (b"<label>User <input name=u></label><label>Password <input type=password></label>"
+                b"<button onclick=\"console.error('boom'); fetch('/api')\">Sign in</button>")
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(500 if self.path == "/api" else 200)
+                self.send_header("Content-Type", "text/html")
+                self.send_header("Set-Cookie", "sid=cookie-abc123")
+                self.end_headers()
+                self.wfile.write(b"broken" if self.path == "/api" else page)
+
+            def log_message(self, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+
+        def drive(tab):
+            tab.get_by_label("User").fill("tester1")
+            tab.get_by_label("Password").fill("hunter22")
+            tab.get_by_role("button", name="Sign in").click()
+            tab.wait_for_timeout(1000)
+
+        with tempfile.TemporaryDirectory() as out:
+            result = tool.record(f"http://127.0.0.1:{server.server_port}/", out, headless=True, drive=drive)
+            text = {name: (Path(out) / name).read_text(encoding="utf-8") for name in result["files"]}
+            self.assertEqual(result["videos"], ["session.webm"])
+            self.assertFalse((Path(out) / "session.raw.har").exists())
+            for part in ('type "tester1" into "User"', 'type a hidden value into "Password"', 'click "Sign in"'):
+                self.assertIn(part, text["steps.md"])
+            self.assertIn("error: boom", text["console.log"])
+            self.assertIn("500", text["requests.md"])
+            for name, body in text.items():
+                self.assertNotIn("hunter22", body, name)
+                self.assertNotIn("cookie-abc123", body, name)
+
+
+class FakeProcess:
+    def __init__(self, command, stdout=None, stderr=None):
+        self.command, self.returncode = command, None
+        if "logcat" in command or "stream" in command:
+            stdout.write(b"E app: password: hunter22\n")
+
+    def poll(self):
+        return self.returncode
+
+    def wait(self, timeout=None):
+        self.returncode = 0
+
+    terminate = wait
+
+    def send_signal(self, number):
+        self.returncode = 0
+
+
+class RecordDevice(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.out = Path(self.tmp.name)
+        self.tool = script("qa-report-bug", "record_device")
+        self.processes, self.commands, self.time, self.ticks = [], [], 0, 0
+
+    def popen(self, command, **kwargs):
+        self.processes.append(FakeProcess(command, **kwargs))
+        return self.processes[-1]
+
+    def sleep(self, _):
+        self.ticks += 1
+        self.time += 180
+        if self.ticks == 1:  # the first Android segment is full
+            self.processes[-1].returncode = 0
+        else:
+            self.tool.stop(self.out)
+
+    def record(self, platform):
+        return self.tool.record(platform, self.out, popen=self.popen, sleep=self.sleep, clock=lambda: self.time,
+                                run=lambda command, **kwargs: self.commands.append(command))
+
+    def test_android_continues_after_180_seconds_and_masks_the_log(self):
+        result = self.record("android")
+        self.assertEqual(result["videos"], ["screen-1.mp4", "screen-2.mp4"])
+        self.assertIn(["adb", "shell", "pkill", "-INT", "screenrecord"], self.commands)
+        self.assertEqual(sum("pull" in c for c in self.commands), 2)
+        self.assertEqual((self.out / "device.log").read_text(), "E app: password: ***\n")
+        self.assertEqual(sorted(p.name for p in self.out.iterdir()), ["device.log"])
+
+    def test_ios_recorder_that_ends_by_itself_is_an_error(self):
+        with self.assertRaises(ValueError):
+            self.record("ios")
+        self.assertEqual(sorted(p.name for p in self.out.iterdir()), ["device.log", "recorder-errors.txt"])
+
+    def test_stop_without_a_recording_fails(self):
+        with self.assertRaises(ValueError):
+            self.tool.stop(self.out)
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 VERSION = "2.10.0"
+IMAGES = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp", ".gif"}
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 try:
     from http_safe import OPENER
@@ -92,6 +93,11 @@ def attachment(path):
     return name, data, False
 
 
+def unreviewed(files):
+    """Binary files that no script can mask: videos, traces, archives. Images have mask_evidence.py."""
+    return [name for name, _, masked in files if not masked and Path(name).suffix.lower() not in IMAGES]
+
+
 def multipart(name, data):
     boundary = uuid.uuid4().hex
     head = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\n'
@@ -132,6 +138,7 @@ def main():
     ap.add_argument("--issue-type", default="Bug", help="Jira issue type")
     ap.add_argument("--format", choices=["markdown", "textile"], default="textile", help="Redmine text formatting")
     ap.add_argument("--attach", action="append", default=[], metavar="FILE", help="file to attach, repeatable")
+    ap.add_argument("--reviewed", action="store_true", help="someone watched or opened the videos, traces and archives")
     ap.add_argument("--send", action="store_true", help="create the issue; without it nothing is sent")
     a = ap.parse_args()
     try:
@@ -144,8 +151,12 @@ def main():
             print(f"NOT SENT. Would POST to {base}{path}\n" + json.dumps(data, ensure_ascii=False, indent=2))
             for name, content, masked in files:
                 note = "text, masked" if masked else "NOT masked: check it, mask images with mask_evidence.py first"
+                if name in unreviewed(files):
+                    note = "NOT masked: watch or open it, then send needs --reviewed"
                 print(f"Attachment {name} ({len(content)} bytes, {note})")
             return
+        if unreviewed(files) and not a.reviewed:
+            raise ValueError(f"{', '.join(unreviewed(files))} cannot be masked: watch or open it, then add --reviewed")
         headers = auth(a.to, variable(a.token_env), variable(a.user_env) if a.user_env else None)
         if a.to == "redmine" and files:  # Redmine takes the files first and links them by token
             data["issue"]["uploads"] = [
