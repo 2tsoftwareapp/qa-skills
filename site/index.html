@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qa-skills: catch bugs before your users do</title>
+<meta name="description" content="QA agent skills for Claude Code, Codex and Antigravity: test cases, API and database checks, UI automation, bug reports and QA reports.">
+<meta property="og:title" content="qa-skills: catch bugs before your users do">
+<meta property="og:description" content="QA skills for your coding agent, from manual testing to automation.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f7cf1d'/%3E%3Cellipse cx='16' cy='18' rx='8' ry='10' fill='%23141a2e'/%3E%3Ccircle cx='16' cy='7' r='4' fill='%23141a2e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Martian+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: oklch(0.87 0.17 92);
+    --ink: oklch(0.22 0.045 272);
+    --paper: oklch(0.975 0.008 92);
+    --red: oklch(0.55 0.21 28);
+    --green: oklch(0.52 0.13 155);
+    --blue: oklch(0.40 0.17 265);
+    --display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+    --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+    --mono: "Martian Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  html, body { overflow-x: clip; }
+  body { background: var(--paper); color: var(--ink); font: 17px/1.55 var(--body); }
+  a { color: inherit; text-underline-offset: 4px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+  h1, h2, h3, .big { font-family: var(--display); line-height: .95; letter-spacing: -.03em; }
+  h1 { font-size: clamp(3rem, 9.4vw, 8.4rem); font-weight: 800; font-stretch: 78%; text-wrap: balance; }
+  h2 { font-size: clamp(2.4rem, 6vw, 5rem); font-weight: 800; font-stretch: 80%; margin-bottom: 20px; text-wrap: balance; }
+  code, .mono { font-family: var(--mono); font-size: .78em; }
+  .wrap { width: min(1240px, 100% - 40px); margin-inline: auto; }
+
+  .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 26px; border: 2px solid var(--ink);
+         background: var(--ink); color: var(--paper); font-weight: 700; text-decoration: none; white-space: nowrap;
+         box-shadow: 5px 5px 0 var(--red); transition: transform .15s, box-shadow .15s; }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--red); }
+  .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--red); }
+  .btn.ghost { background: transparent; color: var(--ink); box-shadow: none; }
+
+  /* hero */
+  .top { background: var(--yellow); position: relative; padding-bottom: 150px; }
+  header { display: flex; justify-content: space-between; align-items: center; height: 72px; }
+  .brand { font: 600 .95rem var(--mono); text-decoration: none; }
+  header nav { display: flex; gap: 28px; font-weight: 700; }
+  header nav a { text-decoration: none; }
+  header nav a:hover { text-decoration: underline; }
+  .hero { padding-top: 40px; }
+  h1 span { display: block; }
+  h1 .strike { position: relative; display: inline-block; }
+  h1 .strike::after { content: ""; position: absolute; left: -2%; width: 104%; top: 54%; height: .09em;
+                      background: var(--red); transform: rotate(-3deg); transform-origin: left; }
+  .sub { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; margin-top: 32px; }
+  .sub p { max-width: 38ch; font-size: 1.2rem; }
+  .actions { display: flex; gap: 18px; flex-wrap: wrap; }
+
+  .bug { position: absolute; left: 0; top: 0; z-index: 5; width: 64px; height: 64px; border: 0; background: none;
+         transition: transform 1.6s cubic-bezier(.45, 0, .25, 1); }
+  .bug svg { width: 100%; height: 100%; transition: transform .4s; }
+  .bug.squashed svg { transform: scale(1.5, .18); fill: var(--red); stroke: var(--red); }
+  .score { position: absolute; right: 20px; bottom: 100px; font: 600 .75rem var(--mono); }
+
+  /* bench: the demo */
+  .bench { margin-top: -110px; position: relative; z-index: 2; display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; align-items: start; }
+  .sheet { background: var(--paper); border: 2px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); min-width: 0; }
+  .sheet header { height: auto; padding: 12px 18px; border-bottom: 2px solid var(--ink); gap: 12px; flex-wrap: wrap; }
+  .sheet header code { overflow-wrap: anywhere; }
+  .run { min-height: 44px; padding: 0 18px; border: 2px solid var(--ink); background: var(--yellow); font-weight: 700; }
+  .spec { padding: 16px 18px; border-bottom: 2px dashed var(--ink); }
+  .cases { list-style: none; }
+  .cases li { display: grid; grid-template-columns: 8.5rem 1fr auto; gap: 12px; align-items: center; padding: 13px 18px;
+              border-bottom: 1px solid color-mix(in oklch, var(--ink) 18%, transparent); transition: opacity .3s, transform .3s; }
+  .cases li.off { opacity: 0; transform: translateX(-24px); }
+  .stamp { font: 600 .7rem var(--mono); padding: 5px 9px; border: 2px solid currentColor; transform: rotate(-5deg);
+           min-width: 5.6rem; text-align: center; color: color-mix(in oklch, var(--ink) 55%, transparent); }
+  .stamp.pass { color: var(--green); }
+  .stamp.fail { color: var(--paper); background: var(--red); border-color: var(--red); }
+  .ticket { background: var(--ink); color: var(--paper); padding: 22px; margin-top: 56px; transform: rotate(2deg);
+            transition: opacity .4s, transform .5s cubic-bezier(.16, 1, .3, 1); }
+  .ticket.off { opacity: 0; transform: translateY(40px) rotate(7deg); }
+  .ticket h3 { font-size: 1.7rem; margin: 10px 0 14px; letter-spacing: -.01em; }
+  .ticket dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: .95rem; }
+  .ticket dt { color: var(--yellow); font-weight: 700; }
+  .example { font-size: .85rem; margin-top: 26px; }
+
+  /* ribbon */
+  .ribbon { background: var(--red); color: var(--paper); transform: rotate(-2deg) scale(1.03); margin: 90px 0 40px; overflow: hidden; }
+  .ribbon div { display: flex; width: max-content; padding: 14px 0; font: 800 1.8rem var(--display); font-stretch: 82%; }
+  .ribbon span { padding-right: 48px; white-space: nowrap; }
+
+  section { padding-top: 110px; }
+  .lead { max-width: 48ch; font-size: 1.15rem; }
+
+  /* folders stack on scroll */
+  .folders { margin-top: 44px; }
+  .folder { position: sticky; top: calc(24px + var(--i) * 62px); margin-bottom: 40px; }
+  .tab { display: inline-block; padding: 12px 28px 10px; font: 600 .85rem var(--mono); background: var(--c); color: var(--fg);
+         margin-left: calc(var(--i) * 24%); border: 2px solid var(--ink); border-bottom: 0; }
+  .body { background: var(--c); color: var(--fg); border: 2px solid var(--ink); padding: clamp(24px, 4vw, 48px); min-height: 250px;
+          display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; margin-top: -2px; }
+  .body h3 { font-size: clamp(2rem, 4vw, 3.4rem); font-stretch: 80%; }
+  .body p { max-width: 44ch; font-size: 1.15rem; }
+
+  /* skill index */
+  .index { list-style: none; margin-top: 36px; border-top: 2px solid var(--ink); }
+  .index li { border-bottom: 2px solid var(--ink); }
+  .index button { width: 100%; text-align: left; background: none; border: 0; padding: 18px 8px; display: flex;
+                  justify-content: space-between; align-items: baseline; gap: 16px; }
+  .index .big { font-size: clamp(1.7rem, 4.6vw, 3.8rem); font-weight: 800; font-stretch: 78%; }
+  .index button code { opacity: .75; }
+  .index li:hover, .index li.open { background: var(--yellow); }
+  .more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s cubic-bezier(.16, 1, .3, 1); }
+  .more > div { overflow: hidden; visibility: hidden; transition: visibility .35s; }
+  li.open .more { grid-template-rows: 1fr; }
+  li.open .more > div { visibility: visible; }
+  .pair { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; padding: 4px 8px 24px; }
+  .say { font-family: var(--display); font-size: 1.5rem; line-height: 1.2; }
+
+  /* redaction */
+  .dark { background: var(--blue); color: var(--paper); margin-top: 120px; padding: 100px 0; }
+  .log { background: var(--paper); color: var(--ink); padding: 24px; margin: 36px 0 20px; font: 400 .85rem/2.3 var(--mono);
+         overflow-wrap: anywhere; box-shadow: 10px 10px 0 var(--ink); }
+  .s { background: var(--yellow); padding: 2px 4px; }
+  .masked .s { background: var(--ink); color: var(--paper); }
+  .toggle { min-height: 48px; padding: 0 26px; border: 2px solid var(--paper); background: transparent; color: var(--paper); font-weight: 700; }
+  .toggle[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 64px; }
+  .rules h3 { font-size: 1.8rem; margin-bottom: 10px; letter-spacing: -.01em; }
+
+  .formats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; list-style: none; }
+  .formats li { border: 2px solid var(--ink); padding: 8px 16px; font-weight: 700; transform: rotate(var(--r, -1.5deg)); }
+  .formats li:nth-child(3n) { --r: 2deg; background: var(--yellow); }
+  .formats li:nth-child(4n) { --r: -3deg; background: var(--ink); color: var(--paper); }
+
+  .install { background: var(--yellow); margin-top: 120px; padding: 100px 0; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 32px 0 0; }
+  .tabs button { min-height: 48px; padding: 0 22px; border: 2px solid var(--ink); background: transparent; font-weight: 700; }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+  .cmd { background: var(--ink); color: var(--paper); padding: 24px; display: flex; gap: 20px; justify-content: space-between; align-items: flex-start; margin-top: 10px; }
+  .cmd[hidden] { display: none; }
+  .cmd pre { overflow-x: auto; font: 400 .88rem/2 var(--mono); }
+  .copy { min-height: 44px; padding: 0 18px; border: 2px solid var(--paper); background: transparent; color: var(--paper); }
+
+  footer { background: var(--ink); color: var(--paper); padding: 48px 0; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
+  footer a { margin-right: 22px; }
+
+  @media (max-width: 860px) {
+    header nav a:not(:last-child) { display: none; }
+    .top { padding-bottom: 120px; }
+    .bug { width: 44px; height: 44px; opacity: .85; }
+    .bench, .body, .pair, .rules { grid-template-columns: minmax(0, 1fr); }
+    .ticket { margin-top: 12px; }
+    .cases li { grid-template-columns: 1fr auto; }
+    .cases li code { grid-column: 1 / -1; }
+    .folder { position: static; }
+    .tab { margin-left: 0; }
+    .index button code { display: none; }
+    .cmd { flex-direction: column; }
+    .cmd pre { max-width: 100%; }
+    section { padding-top: 80px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ribbon div { animation: slide 28s linear infinite; }
+    .ribbon:hover div { animation-play-state: paused; }
+    h1 > span { animation: rise .7s cubic-bezier(.16, 1, .3, 1) both; }
+    h1 > span + span { animation-delay: .1s; }
+    h1 .strike::after { animation: cut .45s .8s cubic-bezier(.16, 1, .3, 1) both; }
+    @keyframes slide { to { transform: translateX(-50%); } }
+    @keyframes rise { from { transform: translateY(40px); } }
+    @keyframes cut { from { transform: rotate(-3deg) scaleX(0); } }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<div class="top" id="top">
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#">qa-skills</a>
+      <nav aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#skills">Skills</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/2tsoftwareapp/qa-skills">GitHub</a>
+      </nav>
+    </header>
+    <div class="hero">
+      <h1><span>Catch bugs before</span><span>your <span class="strike">users</span> do.</span></h1>
+      <div class="sub">
+        <p>QA skills for your coding agent: test cases, checks, evidence and reports.</p>
+        <div class="actions">
+          <a class="btn" href="#install">Install</a>
+          <a class="btn ghost" href="https://github.com/2tsoftwareapp/qa-skills">View on GitHub</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="bug" aria-label="Squash the bug">
+    <svg viewBox="0 0 64 64" fill="#141a2e" stroke="#141a2e" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+      <path fill="none" d="M20 28 8 22M19 38 6 39M21 47 12 56M44 28l12-6M45 38l13 1M43 47l9 9M28 13l-6-9M36 13l6-9"/>
+      <ellipse cx="32" cy="38" rx="14" ry="18"/><circle cx="32" cy="17" r="7"/>
+      <path stroke="#f7cf1d" d="M32 23v32"/>
+    </svg>
+  </button>
+  <span class="score" role="status"></span>
+</div>
+
+<main>
+  <div class="wrap bench">
+    <div>
+      <div class="sheet">
+        <header><code>qa/features/login/2-process/testcases.md</code><button class="run">Run again</button></header>
+        <p class="spec"><strong>Spec says:</strong> lock the account for 15 minutes after 5 wrong passwords.</p>
+        <ul class="cases">
+          <li><code>TC-LOGIN-001</code><span>Correct password signs in</span><span class="stamp pass">pass</span></li>
+          <li><code>TC-LOGIN-002</code><span>Wrong password shows an error</span><span class="stamp pass">pass</span></li>
+          <li><code>TC-LOGIN-003</code><span>5th wrong password locks the account</span><span class="stamp fail">fail</span></li>
+          <li><code>TC-LOGIN-004</code><span>Who can unlock early? Not in the spec</span><span class="stamp">blocked</span></li>
+        </ul>
+      </div>
+      <p class="example">An example run. A rule the spec does not state becomes a question, never a guess.</p>
+    </div>
+    <aside class="ticket" aria-label="Example bug report">
+      <code>3-output/bugs/</code>
+      <h3>Account stays open after 5 wrong passwords</h3>
+      <dl>
+        <dt>Case</dt><dd>TC-LOGIN-003</dd>
+        <dt>Severity</dt><dd>major</dd>
+        <dt>Priority</dt><dd>P2</dd>
+        <dt>Expected</dt><dd>Attempt 6 is refused for 15 minutes</dd>
+        <dt>Actual</dt><dd>Attempt 6 signs in</dd>
+        <dt>Evidence</dt><dd>API response, database row, masked</dd>
+      </dl>
+    </aside>
+  </div>
+
+  <div class="ribbon" aria-hidden="true"><div>
+    <span>Read the spec</span><span>Write the cases</span><span>Check the API</span><span>Query the database</span><span>Automate the UI</span><span>File the bug</span><span>Send the report</span>
+    <span>Read the spec</span><span>Write the cases</span><span>Check the API</span><span>Query the database</span><span>Automate the UI</span><span>File the bug</span><span>Send the report</span>
+  </div></div>
+
+  <section id="how" class="wrap">
+    <h2>Three drawers per feature</h2>
+    <p class="lead">Everything stays in your repository, linked by case ID from the spec to the report.</p>
+    <div class="folders">
+      <div class="folder" style="--i:0;--c:var(--paper);--fg:var(--ink)"><span class="tab">1-input/</span>
+        <div class="body"><h3>Drop in the mess</h3><p>Specs, tickets, screenshots. Word, Excel, PDF, CSV and JSON are read as they are.</p></div></div>
+      <div class="folder" style="--i:1;--c:var(--yellow);--fg:var(--ink)"><span class="tab">2-process/</span>
+        <div class="body"><h3>Work it out</h3><p>Analysis with open questions, numbered cases, test data, SQL checks and exploratory notes.</p></div></div>
+      <div class="folder" style="--i:2;--c:var(--ink);--fg:var(--paper)"><span class="tab">3-output/</span>
+        <div class="body"><h3>Send it with proof</h3><p>Bug reports, daily and release reports, masked evidence. Export to Excel, Word or PDF.</p></div></div>
+    </div>
+  </section>
+
+  <section id="skills" class="wrap">
+    <h2>Say it. The right skill answers.</h2>
+    <ul class="index"></ul>
+  </section>
+
+  <section class="wrap">
+    <h2>It reads your mess and writes your format</h2>
+    <p class="lead">Import an old Excel sheet, run it, write results back by case ID, export into your own template.</p>
+    <ul class="formats">
+      <li>Excel</li><li>Word</li><li>PDF + OCR</li><li>CSV</li><li>JSON</li><li>Markdown</li><li>Browser HAR</li>
+      <li>PostgreSQL</li><li>MySQL</li><li>MariaDB</li><li>SQLite</li><li>SQL Server</li><li>Oracle</li><li>MongoDB</li>
+      <li>Redmine</li><li>Jira</li>
+    </ul>
+  </section>
+
+  <div class="dark">
+    <div class="wrap">
+      <h2>Evidence without the secrets</h2>
+      <p class="lead">Tokens, passwords, emails and phone numbers are masked. Names and addresses are not detected, so check those yourself.</p>
+      <div class="log">
+        POST /login user=<span class="s" data-m="a***@example.com">an.tran@example.com</span><br>
+        password=<span class="s" data-m="***">Winter!2027</span><br>
+        Authorization: <span class="s" data-m="***">Bearer 9f2c41d8a7b65e03</span><br>
+        200 OK, account not locked
+      </div>
+      <button class="toggle" aria-pressed="false">Mask it</button>
+      <div class="rules">
+        <div><h3>You press send</h3><p>Nothing reaches Redmine, Jira or chat until you ask, after a preview.</p></div>
+        <div><h3>Never production</h3><p>No tests or queries against production. Database queries are read-only.</p></div>
+        <div><h3>No green by cheating</h3><p>A failing test is never weakened or skipped to make it pass.</p></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="install" id="install">
+  <div class="wrap">
+    <h2>Put a tester in your agent</h2>
+    <p class="lead">Python 3.9 or later. Linux, macOS, Windows.</p>
+    <div class="tabs" role="tablist" aria-label="Agent">
+      <button role="tab" aria-selected="true" aria-controls="claude">Claude Code</button>
+      <button role="tab" aria-selected="false" aria-controls="codex">Codex</button>
+      <button role="tab" aria-selected="false" aria-controls="agy">Antigravity</button>
+    </div>
+    <div class="cmd" id="claude" role="tabpanel"><pre>/plugin marketplace add 2tsoftwareapp/qa-skills
+/plugin install qa-skills@qa-skills</pre><button class="copy">Copy</button></div>
+    <div class="cmd" id="codex" role="tabpanel" hidden><pre>codex plugin marketplace add 2tsoftwareapp/qa-skills
+codex plugin add qa-skills@qa-skills</pre><button class="copy">Copy</button></div>
+    <div class="cmd" id="agy" role="tabpanel" hidden><pre>agy plugin install https://github.com/2tsoftwareapp/qa-skills</pre><button class="copy">Copy</button></div>
+    <p class="lead" style="margin-top:24px">Then open a project and say: <strong>set up QA for this project</strong></p>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>MIT license</span>
+    <span>
+      <a href="https://github.com/2tsoftwareapp/qa-skills/releases">Releases</a>
+      <a href="https://github.com/2tsoftwareapp/qa-skills/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/2tsoftwareapp/qa-skills/blob/main/docs/architecture.md">Design</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Skill index: [title, skill, what you say, what you get]
+  const skills = [
+    ['Set up the project', 'qa-setup-project', 'Set up QA for this project.', 'Scans the repository, asks step by step, previews, then writes qa/profile.md.'],
+    ['Write test cases', 'qa-write-test-cases', 'Write test cases for this spec.', 'Analysis, open questions, numbered cases, and Excel export into your template.'],
+    ['Check API and data', 'qa-test-api-database', 'Does the order really get saved?', 'API checks, read-only queries, test data and response time percentiles.'],
+    ['Automate the UI', 'qa-automate-ui-tests', 'Automate TC-LOGIN-001.', 'A test in your own framework: Playwright, Cypress, Selenium or Appium.'],
+    ['Explore', 'qa-explore-app', 'Poke around the new checkout.', 'A short charter and notes of what was tried and found.'],
+    ['Report the bug', 'qa-report-bug', 'This button does nothing, report it.', 'A reproducible report with evidence, sent to Redmine or Jira when you ask.'],
+    ['Run and report', 'qa-run-and-report-tests', 'Run regression and write today’s report.', 'Failure triage, daily and release reports, traceability and UAT sign-off.'],
+    ['Learn automation', 'qa-learn-automation', 'What should I automate first?', 'The next small exercise, on your own project.']
+  ];
+  $('.index').innerHTML = skills.map(([title, name, say, get], i) => `<li>
+    <button aria-expanded="false" aria-controls="sk${i}"><span class="big">${title}</span><code>${name}</code></button>
+    <div class="more" id="sk${i}"><div><div class="pair"><p class="say">“${say}”</p><p>${get}<br><code>${name}</code></p></div></div></div></li>`).join('');
+  const rows = $$('.index li');
+  const open = li => rows.forEach(r => {
+    r.classList.toggle('open', r === li);
+    r.firstElementChild.setAttribute('aria-expanded', r === li);
+  });
+  rows.forEach(li => li.firstElementChild.addEventListener('click', () => open(li.classList.contains('open') ? null : li)));
+  open(rows[1]);
+
+  // Demo run: cases arrive, get stamped, then the bug report prints.
+  const cases = $$('.cases li'), ticket = $('.ticket'), run = $('.run');
+  const verdicts = cases.map(li => [li.lastElementChild.className, li.lastElementChild.textContent]);
+  let timers = [];
+  function play() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+    ticket.classList.add('off');
+    cases.forEach((li, i) => {
+      li.classList.add('off');
+      li.lastElementChild.className = 'stamp';
+      li.lastElementChild.textContent = 'new';
+      later(250 + i * 220, () => li.classList.remove('off'));
+      later(1500 + i * 550, () => [li.lastElementChild.className, li.lastElementChild.textContent] = verdicts[i]);
+    });
+    later(3700, () => ticket.classList.remove('off'));
+  }
+  run.addEventListener('click', play);
+  if (!calm) {
+    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); play(); } }, { threshold: .3 });
+    seen.observe($('.sheet'));
+  } else {
+    run.hidden = true;
+  }
+
+  // The bug wanders the yellow area until squashed.
+  const bug = $('.bug'), top_ = $('#top'), score = $('.score');
+  let squashed = 0, x = 0, y = 0;
+  function crawl() {
+    if (bug.classList.contains('squashed')) return;
+    const nx = 20 + Math.random() * (top_.clientWidth - 100);
+    const ny = 80 + Math.random() * (top_.clientHeight - 220);
+    const angle = Math.atan2(ny - y, nx - x) * 180 / Math.PI + 90;
+    x = nx; y = ny;
+    bug.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg)`;
+  }
+  // Place it without the transition, so that it does not fly in across the brand name.
+  x = top_.clientWidth - 110; y = 110;
+  bug.style.transition = 'none';
+  bug.style.transform = `translate(${x}px, ${y}px) rotate(-30deg)`;
+  bug.offsetWidth;
+  bug.style.transition = '';
+  if (!calm) setInterval(crawl, 2200);
+  bug.addEventListener('click', () => {
+    if (bug.classList.contains('squashed')) return;
+    const here = new DOMMatrix(getComputedStyle(bug).transform);
+    bug.style.transition = 'none';
+    bug.style.transform = here.toString();
+    bug.classList.add('squashed');
+    score.textContent = `bugs squashed: ${++squashed}`;
+    setTimeout(() => {
+      bug.classList.remove('squashed');
+      bug.style.transition = '';
+      x = here.m41; y = here.m42;
+      crawl();
+    }, 1400);
+  });
+
+  // Masking demo
+  const toggle = $('.toggle'), log = $('.log'), secrets = $$('.s').map(el => [el, el.textContent]);
+  toggle.addEventListener('click', () => {
+    const on = log.classList.toggle('masked');
+    secrets.forEach(([el, raw]) => el.textContent = on ? el.dataset.m : raw);
+    toggle.setAttribute('aria-pressed', on);
+    toggle.textContent = on ? 'Show the raw log' : 'Mask it';
+  });
+
+  // Install tabs and copy
+  const tabs = $$('[role="tab"]');
+  tabs.forEach(tab => tab.addEventListener('click', () => tabs.forEach(t => {
+    t.setAttribute('aria-selected', t === tab);
+    document.getElementById(t.getAttribute('aria-controls')).hidden = t !== tab;
+  })));
+  $$('.copy').forEach(button => button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(button.previousElementSibling.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      button.textContent = 'Select and copy';
+    }
+    setTimeout(() => button.textContent = 'Copy', 1600);
+  }));
+</script>
+</body>
+</html>
