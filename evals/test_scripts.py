@@ -1,4 +1,5 @@
 """Behavior tests of the skill scripts. Run: python3 -m unittest discover -s evals -p 'test_*.py'"""
+import hashlib
 import importlib.util
 import json
 import os
@@ -807,6 +808,89 @@ class TestScripts(unittest.TestCase):
         self.assertEqual(json.loads(read.stdout)["rows"], [{"id": 1}])
         for sql in ("delete from u", "select 1; delete from u", "with x as (select 1) delete from u"):
             self.assertEqual(run(None, "db_query.py", sql, "--url-env", "DB", env=env).returncode, 1, sql)
+
+
+class CheckProse(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name)
+
+    def check(self, text, *args):
+        doc = self.dir / "qa" / "features" / "login" / "report.md"
+        doc.parent.mkdir(parents=True, exist_ok=True)
+        doc.write_text(text, encoding="utf-8")
+        done = run(None, "check_prose.py", doc, *args)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return [line.split(": ", 2)[1:] for line in done.stdout.splitlines()[:-1]]
+
+    def test_reports_each_kind_with_its_line(self):
+        found = self.check("A robust flow.\nNhìn chung ổn.\nFixed \u2014 mostly.\nDone \u2705\n"
+                           "This is **very** bad.\nKhông chỉ chậm mà còn lỗi.\nMột số case fail.\n")
+        self.assertEqual([kind for kind, _ in found],
+                         ["banned", "banned", "dash", "emoji", "bold", "not-only", "vague"])
+
+    def test_clean_facts_labels_code_and_quotes_pass(self):
+        text = ("<!-- robust -->\n# Report\n- **Result:** 3 of 45 cases fail, some on Safari 17.\n"
+                "| **Total** | 45 |\n> comprehensive, quoted from the spec\n`robust` flag\n"
+                "```\nseamless log \u2014 output\n```\nRobustness was not checked.\n")
+        self.assertEqual(self.check(text), [])
+
+    def test_uses_the_phrase_list_of_the_project(self):
+        shared = self.dir / "qa" / "shared"
+        shared.mkdir(parents=True)
+        (shared / "writing-style.md").write_text("## Banned phrases\n- synergy\n", encoding="utf-8")
+        self.assertEqual(self.check("A robust synergy.\n"), [["banned", "synergy"]])
+
+    def test_missing_file_fails(self):
+        self.assertNotEqual(run(None, "check_prose.py", self.dir / "none.md").returncode, 0)
+
+
+class InstallWritingSkill(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        path = ROOT / "skills" / "qa-setup-project" / "scripts" / "install_writing_skill.py"
+        spec = importlib.util.spec_from_file_location("install_writing_skill", path)
+        self.tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.tool)
+        self.served = {"SKILL.md": b"# Demo\n", "references/a.md": b"a\n"}
+        self.catalog = {"demo": {"repo": "x/demo", "commit": "abc",
+                                 "files": {k: hashlib.sha256(v).hexdigest() for k, v in self.served.items()}}}
+
+    def install(self, name="demo", folder="qa"):
+        fetch = lambda url: self.served[url.split("/abc/")[1]]
+        return self.tool.install(name, self.root, folder, fetch=fetch, catalog=self.catalog)
+
+    def test_writes_the_pinned_files_once(self):
+        target = self.root / "qa" / "shared" / "writing-skills" / "demo"
+        self.assertEqual(self.install()["installed"], "qa/shared/writing-skills/demo")
+        self.assertEqual((target / "references" / "a.md").read_bytes(), b"a\n")
+        (target / "SKILL.md").write_bytes(b"team edit\n")
+        self.assertIn("already", self.install())
+        self.assertEqual((target / "SKILL.md").read_bytes(), b"team edit\n")
+
+    def test_changed_content_writes_nothing(self):
+        self.served["references/a.md"] = b"run this\n"
+        with self.assertRaises(ValueError):
+            self.install()
+        self.assertFalse((self.root / "qa").exists())
+
+    def test_rejects_unknown_name_and_folder_outside_the_repository(self):
+        with self.assertRaises(ValueError):
+            self.install("other")
+        with self.assertRaises(ValueError):
+            self.install(folder="../out")
+
+    def test_catalog_takes_markdown_and_licence_from_a_fixed_commit(self):
+        for entry in self.tool.CATALOG.values():
+            self.assertRegex(entry["commit"], r"^[0-9a-f]{40}$")
+            self.assertIn("SKILL.md", entry["files"])
+            self.assertIn("LICENSE", entry["files"])
+            for name, digest in entry["files"].items():
+                self.assertTrue(name == "LICENSE" or name.endswith(".md"), name)
+                self.assertRegex(digest, r"^[0-9a-f]{64}$")
 
 
 if __name__ == "__main__":

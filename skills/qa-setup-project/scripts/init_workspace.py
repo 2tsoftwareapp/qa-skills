@@ -31,7 +31,7 @@ def init(root, feature, folder="qa"):
         text = (ASSETS / "profile.md").read_text(encoding="utf-8")
         profile.write_text(text.replace("- QA folder: qa/", f"- QA folder: {folder}/"), encoding="utf-8")
         created.append("qa/profile.md")
-    for name in ("knowledge.md", "glossary.md"):
+    for name in ("knowledge.md", "glossary.md", "writing-style.md"):
         shared = qa / "shared" / name
         if not shared.exists():
             shared.write_text((ASSETS / name).read_text(encoding="utf-8"), encoding="utf-8")

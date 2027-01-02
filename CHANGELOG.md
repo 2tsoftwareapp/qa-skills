@@ -6,6 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semanti
 
 One version covers the whole plugin: manifests, the 8 skills, their scripts, templates and references.
 
+## [Unreleased]
+
+### ✨ Added
+- `qa/shared/writing-style.md`: writing rules, before/after examples and a phrase list every skill follows.
+- `tools/qa/check_prose.py`: warns about filler phrases, long dashes, emoji, bold inside sentences and vague words without a number.
+- Setup can add a third-party writing skill (humanizer, stop-slop or avoid-ai-writing): `install_writing_skill.py` asks nothing itself, takes Markdown and the licence from a fixed commit, checks every checksum and writes into `qa/shared/writing-skills/`.
+
 ## [2.9.0] - 2027-01-02 📊
 
 ### ✨ Added

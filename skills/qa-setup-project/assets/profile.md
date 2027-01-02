@@ -20,5 +20,6 @@
 - Environment variables for the tracker URL and token (names only):
 - Other environment variables needed (names only):
 - Team templates: none
+- Writing skill: none
 - QA folder: qa/
 - Conventions to follow:

@@ -44,6 +44,8 @@ flowchart LR
 | Project setup | `qa/profile.md`, `qa/templates/` | yes |
 | Cases and their status | `2-process/` | yes |
 | Severity, priority, status and metric meanings | `qa/shared/glossary.md` | yes |
+| Writing rules and filler phrases to avoid | `qa/shared/writing-style.md` | yes |
+| Extra writing skill the tester agreed to (third party) | `qa/shared/writing-skills/<name>/` | yes |
 | Lessons: business rules, risk areas, recurring bugs, environment traps | `qa/shared/knowledge.md` | yes |
 | Bugs, reports, evidence | `3-output/` | no, may contain real data |
 
@@ -114,6 +116,8 @@ flowchart TB
 | read_document.py | shared (tools/qa) | any supported file to Markdown or JSON |
 | write_table.py | shared (tools/qa) | one table to any output format |
 | convert_table.py | shared (tools/qa) | tables of a Markdown, JSON or CSV file to Excel and the other formats |
+| check_prose.py | shared (tools/qa) | filler prose in documents, as warnings |
+| install_writing_skill.py | setup project | one reviewed third-party writing skill, pinned and checksummed |
 | make_test_data.py | API/DB | boundary and unique values |
 | api_check.py | API/DB | run JSON checks, masked transcript |
 | db_query.py | shared (tools/qa) | one read-only query |

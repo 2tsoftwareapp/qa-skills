@@ -41,6 +41,7 @@ Redmine or Jira chosen: ask the project key and the names of the variables for U
 | Own templates | use the built-in ones, we have test case files, we have a bug report format, later | `case_files` |
 | First feature | names taken from the spec or routes, later | repository |
 | Language of documents | the language of the chat, English, another | the chat |
+| Extra writing skill | none (built-in style), humanizer, stop-slop, avoid-ai-writing | mostly English documents; recommend none otherwise |
 
 ## 5. Preview
 

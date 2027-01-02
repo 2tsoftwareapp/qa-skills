@@ -121,6 +121,8 @@ qa/
 ├── shared/
 │   ├── knowledge.md    # committed: what the team learned, read and updated by every skill
 │   ├── glossary.md     # committed: severity, priority, status and metric meanings
+│   ├── writing-style.md # committed: how QA documents are written
+│   ├── writing-skills/  # committed, optional: third-party writing skill chosen at setup
 │   └── data/, sql/, reports/
 └── features/<feature>/
     ├── 1-input/     # spec, ticket, screenshots
