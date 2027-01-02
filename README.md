@@ -14,7 +14,7 @@
 ![Antigravity](https://img.shields.io/badge/Antigravity-plugin-4285F4)
 ![Agent Skills](https://img.shields.io/badge/standard-Agent%20Skills-8A2BE2)
 
-[📦 Install](#-install) · [🚀 Use](#-use) · [🗂️ Files and databases](#️-files-and-databases) · [📐 Design](docs/architecture.md) · [📝 Changelog](CHANGELOG.md)
+[🌐 Website](https://2tsoftwareapp.github.io/qa-skills/) · [📦 Install](#-install) · [🚀 Use](#-use) · [🗂️ Files and databases](#️-files-and-databases) · [📐 Design](docs/architecture.md) · [📝 Changelog](CHANGELOG.md)
 
 </div>
 
