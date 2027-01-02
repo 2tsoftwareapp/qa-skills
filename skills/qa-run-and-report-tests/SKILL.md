@@ -2,7 +2,7 @@
 name: qa-run-and-report-tests
 description: Run tests, classify failures and write the test execution report, daily QA report, release report, requirement traceability matrix, UAT sign-off or checklist report. Use when asked to run tests or regression, find why a test run failed or is flaky, summarize results, write today's QA or standup report, show which requirement is tested by which case, prepare an acceptance (UAT) sign-off, or report security, accessibility or compatibility checklist results. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.10.0"
+  version: "2.11.0"
 ---
 
 # qa-run-and-report-tests

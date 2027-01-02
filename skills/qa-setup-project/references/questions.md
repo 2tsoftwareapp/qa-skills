@@ -1,4 +1,4 @@
-<!-- qa-skills questions 2.10.0 -->
+<!-- qa-skills questions 2.11.0 -->
 # Setup questions
 
 Ask with the question tool of the harness when it has one; otherwise ask in chat with numbered options and wait. The tester only picks answers, never types commands.

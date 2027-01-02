@@ -10,7 +10,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-VERSION = "2.10.0"
+VERSION = "2.11.0"
 RAW = "https://raw.githubusercontent.com/{repo}/{commit}/{path}"
 # To update an entry: read the new files first, then change the commit and the checksums together.
 CATALOG = {

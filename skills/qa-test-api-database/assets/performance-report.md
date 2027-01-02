@@ -1,4 +1,4 @@
-<!-- qa-skills performance-report 2.10.0 -->
+<!-- qa-skills performance-report 2.11.0 -->
 # Performance test report: <system or flow>
 
 ## Result

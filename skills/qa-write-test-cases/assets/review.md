@@ -1,4 +1,4 @@
-<!-- qa-skills review 2.10.0 -->
+<!-- qa-skills review 2.11.0 -->
 # <Feature> review
 
 - Reviewer: sub-agent | new session | colleague | self, limited independence

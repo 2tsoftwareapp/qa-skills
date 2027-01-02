@@ -1,4 +1,4 @@
-<!-- qa-skills execution-log 2.10.0 -->
+<!-- qa-skills execution-log 2.11.0 -->
 # Manual execution: <feature> <yyyy-mm-dd>
 
 - Environment and build:

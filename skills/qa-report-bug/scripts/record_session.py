@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 from masking import mask  # noqa: E402
 
-VERSION = "2.10.0"
+VERSION = "2.11.0"
 
 # Runs in every page. Values of password-like fields never leave the page.
 LISTENER = """

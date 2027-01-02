@@ -3,7 +3,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "2.10.0"
+VERSION = "2.11.0"
 
 
 def rows(path):

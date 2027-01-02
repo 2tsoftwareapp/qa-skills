@@ -1,4 +1,4 @@
-<!-- qa-skills capture-web 2.10.0 -->
+<!-- qa-skills capture-web 2.11.0 -->
 # Capturing a web bug
 
 ## You drive the browser

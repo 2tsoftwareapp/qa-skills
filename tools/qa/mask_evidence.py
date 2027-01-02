@@ -17,7 +17,7 @@ from pathlib import Path
 
 from masking import mask
 
-VERSION = "2.10.0"
+VERSION = "2.11.0"
 IMAGES = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
 
 

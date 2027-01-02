@@ -1,4 +1,4 @@
-<!-- qa-skills capture-api 2.10.0 -->
+<!-- qa-skills capture-api 2.11.0 -->
 # Capturing an API or backend bug
 
 1. Send the request so it can be repeated, keeping status and headers: `curl -i -H "X-Request-ID: qa-<date>-<n>" ... "$BASE_URL/path" > <evidence>/response.txt`. Read tokens from environment variables, never type them into the command.

@@ -12,7 +12,7 @@ import uuid
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-VERSION = "2.10.0"
+VERSION = "2.11.0"
 IMAGES = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp", ".gif"}
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 try:

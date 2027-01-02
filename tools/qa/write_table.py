@@ -7,7 +7,7 @@ from pathlib import Path
 
 from masking import mask
 
-VERSION = "2.10.0"
+VERSION = "2.11.0"
 FORMATS = (".csv", ".tsv", ".json", ".md", ".xlsx", ".docx", ".pdf")
 # PDF needs a font file with the letters of the text. QA_PDF_FONT overrides the search.
 FONTS = ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",

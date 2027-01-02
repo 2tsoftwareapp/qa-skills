@@ -1,4 +1,4 @@
-<!-- qa-skills capture-desktop 2.10.0 -->
+<!-- qa-skills capture-desktop 2.11.0 -->
 # Capturing a desktop bug
 
 - Screen: macOS `screencapture -v -V <seconds> <evidence>/screen.mov`; Windows Win+Alt+R; Linux `ffmpeg -f x11grab -i "$DISPLAY" <evidence>/screen.mp4`. Record only the app's window when the tool allows it.

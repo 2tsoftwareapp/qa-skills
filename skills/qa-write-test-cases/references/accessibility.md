@@ -1,4 +1,4 @@
-<!-- qa-skills accessibility 2.10.0 -->
+<!-- qa-skills accessibility 2.11.0 -->
 # Accessibility
 
 Target WCAG 2.2 level AA unless the project states another.

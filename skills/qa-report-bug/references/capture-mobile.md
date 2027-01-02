@@ -1,4 +1,4 @@
-<!-- qa-skills capture-mobile 2.10.0 -->
+<!-- qa-skills capture-mobile 2.11.0 -->
 # Capturing a mobile bug
 
 `python3 <skill-dir>/scripts/record_device.py android --out-dir <evidence>` (or `ios` for the iOS Simulator) records the screen and the device log. Run it in the background, reproduce, then `python3 <skill-dir>/scripts/record_device.py stop --out-dir <evidence>` and wait for it to end.

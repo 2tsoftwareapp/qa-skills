@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semanti
 
 One version covers the whole plugin: manifests, the 8 skills, their scripts, templates and references.
 
-## [Unreleased]
+## [2.11.0] - 2027-01-02 🎥
 
 ### ✨ Added
 - Capture guides for web, API, mobile and desktop bugs in `qa-report-bug`, and an evidence table with time, device, account role and request ID in the bug report.
@@ -173,6 +173,7 @@ One version covers the whole plugin: manifests, the 8 skills, their scripts, tem
 
 - First set of topic skills.
 
+[2.11.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.9.0...v2.10.0
 [2.9.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.8.0...v2.9.0
 [2.8.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.7.0...v2.8.0

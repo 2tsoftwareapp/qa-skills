@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 from masking import mask  # noqa: E402
 
-VERSION = "2.10.0"
+VERSION = "2.11.0"
 SEGMENT = 180  # the longest video `adb shell screenrecord` makes
 STOP, RUNNING = "stop-recording", ".recording"
 

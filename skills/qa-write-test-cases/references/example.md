@@ -1,4 +1,4 @@
-<!-- qa-skills example 2.10.0 -->
+<!-- qa-skills example 2.11.0 -->
 # Example: login
 
 Spec: "Password 8 to 64 characters. After 5 failed logins the account is locked."
