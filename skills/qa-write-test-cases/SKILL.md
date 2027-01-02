@@ -2,7 +2,7 @@
 name: qa-write-test-cases
 description: Turn a specification, ticket or screen into an analysis and numbered test cases, and decide which cases stay manual or get automated. Use when asked to write a test plan or test strategy, to write, review or design test cases or test scenarios, analyze requirements, import or export test cases with Excel, Word or a team template, or assess test coverage and risk, including mobile, accessibility, compatibility and i18n checks. Always load this skill before answering such a request, even a short one.
 metadata:
-  version: "2.9.0"
+  version: "2.10.0"
 ---
 
 # qa-write-test-cases

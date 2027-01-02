@@ -1,4 +1,4 @@
-<!-- qa-skills writing-style 2.9.0 -->
+<!-- qa-skills writing-style 2.10.0 -->
 # Writing style
 
 For every sentence a person reads in a QA document. The team may change the rules and the phrase list.

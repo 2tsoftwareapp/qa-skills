@@ -1,4 +1,4 @@
-<!-- qa-skills traceability 2.9.0 -->
+<!-- qa-skills traceability 2.10.0 -->
 # <Feature> requirement traceability
 
 - Date: <yyyy-mm-dd>

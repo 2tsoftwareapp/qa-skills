@@ -1,4 +1,4 @@
-<!-- qa-skills example 2.9.0 -->
+<!-- qa-skills example 2.10.0 -->
 # Example: login
 
 1. `qa/features/login/2-process/api-check.json` from `assets/api-check.json`.

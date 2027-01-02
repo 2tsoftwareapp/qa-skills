@@ -6,12 +6,12 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions follow [Semanti
 
 One version covers the whole plugin: manifests, the 8 skills, their scripts, templates and references.
 
-## [Unreleased]
+## [2.10.0] - 2027-01-02 ✍️
 
 ### ✨ Added
 - `qa/shared/writing-style.md`: writing rules, before/after examples and a phrase list every skill follows.
 - `tools/qa/check_prose.py`: warns about filler phrases, long dashes, emoji, bold inside sentences and vague words without a number.
-- Setup can add a third-party writing skill (humanizer, stop-slop or avoid-ai-writing): `install_writing_skill.py` asks nothing itself, takes Markdown and the licence from a fixed commit, checks every checksum and writes into `qa/shared/writing-skills/`.
+- Setup can add a third-party writing skill (humanizer, stop-slop or avoid-ai-writing): after the tester agrees, `install_writing_skill.py` takes Markdown and the licence from a fixed commit, checks every checksum and writes into `qa/shared/writing-skills/`.
 
 ## [2.9.0] - 2027-01-02 📊
 
@@ -163,6 +163,7 @@ One version covers the whole plugin: manifests, the 8 skills, their scripts, tem
 
 - First set of topic skills.
 
+[2.10.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.9.0...v2.10.0
 [2.9.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.8.0...v2.9.0
 [2.8.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.7.0...v2.8.0
 [2.7.0]: https://github.com/2tsoftwareapp/qa-skills/compare/v2.6.0...v2.7.0

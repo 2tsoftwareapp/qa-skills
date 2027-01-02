@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "2.9.0"
+VERSION = "2.10.0"
 SKIP = {".git", "node_modules", "venv", ".venv", "dist", "build", "target", "__pycache__", "qa"}
 MANIFESTS = {"package.json": "javascript", "requirements.txt": "python", "pyproject.toml": "python",
              "pom.xml": "java", "build.gradle": "java", "build.gradle.kts": "kotlin", "go.mod": "go",

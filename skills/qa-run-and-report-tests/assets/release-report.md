@@ -1,4 +1,4 @@
-<!-- qa-skills release-report 2.9.0 -->
+<!-- qa-skills release-report 2.10.0 -->
 # Test report: <release>
 
 ## Document control

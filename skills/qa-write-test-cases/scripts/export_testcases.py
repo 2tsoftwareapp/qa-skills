@@ -11,7 +11,7 @@ from pathlib import Path
 from import_testcases import ALIASES, find_header, normal, one_column
 
 
-VERSION = "2.9.0"
+VERSION = "2.10.0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "qa"))
 try:
     from read_document import ReadError, read

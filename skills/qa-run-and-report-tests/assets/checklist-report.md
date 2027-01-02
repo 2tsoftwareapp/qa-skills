@@ -1,4 +1,4 @@
-<!-- qa-skills checklist-report 2.9.0 -->
+<!-- qa-skills checklist-report 2.10.0 -->
 # Checklist report: <security, accessibility, compatibility or mobile> for <release or feature>
 
 - Environment and build:

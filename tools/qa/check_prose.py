@@ -6,7 +6,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-VERSION = "2.9.0"
+VERSION = "2.10.0"
 DEFAULT_STYLE = Path(__file__).resolve().parents[2] / "skills/qa-setup-project/assets/writing-style.md"
 EMOJI = re.compile("[\u2705\u274c\u2728\u26a0\U0001f300-\U0001faff]")
 # A label at the start of a line, list item or table cell may be bold; bold after other words may not.
